@@ -21,14 +21,27 @@ class DemoUsersSeeder extends Seeder
             ['name' => 'Manager', 'role' => 'manager', 'password' => Hash::make('password')]
         );
 
-        $employeeUser = User::updateOrCreate(
-            ['email' => 'employee@test.lt'],
-            ['name' => 'Employee', 'role' => 'employee', 'password' => Hash::make('password')]
-        );
+        // Sukuriame kelis darbuotojus
+        $employees = [
+            ['email' => 'employee@test.lt', 'name' => 'Employee Test', 'position' => 'Darbuotojas', 'department' => 'Gamyba'],
+            ['email' => 'jonas@test.lt', 'name' => 'Jonas Jonaitis', 'position' => 'Darbuotojas', 'department' => 'Gamyba'],
+            ['email' => 'petras@test.lt', 'name' => 'Petras Petraitis', 'position' => 'Darbuotojas', 'department' => 'Gamyba'],
+            ['email' => 'ona@test.lt', 'name' => 'Ona Onaitė', 'position' => 'Darbuotojas', 'department' => 'Gamyba'],
+            ['email' => 'inga@test.lt', 'name' => 'Inga Ingaitė', 'position' => 'Darbuotojas', 'department' => 'Gamyba'],
+        ];
 
-        Employee::updateOrCreate(
-            ['user_id' => $employeeUser->id],
-            ['position' => 'Consultant', 'department' => 'Sales']
-        );
+        foreach ($employees as $empData) {
+            $user = User::updateOrCreate(
+                ['email' => $empData['email']],
+                ['name' => $empData['name'], 'role' => 'employee', 'password' => Hash::make('password')]
+            );
+
+            Employee::updateOrCreate(
+                ['user_id' => $user->id],
+                ['position' => $empData['position'], 'department' => $empData['department']]
+            );
+        }
+        
+        $this->command->info('Sukurti: 1 admin, 1 manager, 4 darbuotojai');
     }
 }

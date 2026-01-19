@@ -13,6 +13,13 @@ class Schedule extends Model
         'date' => 'date:Y-m-d',
     ];
 
+    public ?int $id = null;
+    public ?int $employee_id = null;
+    public ?string $date = null;
+    public ?string $start_time = null;
+    public ?string $end_time = null;
+    public ?int $created_by = null;
+
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
