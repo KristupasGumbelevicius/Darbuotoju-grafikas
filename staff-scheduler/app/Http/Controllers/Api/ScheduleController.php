@@ -79,11 +79,32 @@ class ScheduleController extends Controller
         $year = $request->query('year', now()->year);
         $month = $request->query('month', now()->month);
 
-        $allSchedules = $this->validationService->getMonthlyScheduleForAllEmployees($year, $month);
+        // Get all schedules for the month
+        $schedules = Schedule::with('employee.user')
+            ->whereYear('date', $year)
+            ->whereMonth('date', $month)
+            ->orderBy('date')
+            ->get();
+
+        // Group by date for easier display
+        $groupedByDate = [];
+        foreach ($schedules as $schedule) {
+            $rawDate = $schedule->getAttribute('date');
+            $dateStr = is_string($rawDate) ? $rawDate : Carbon::parse($rawDate)->format('Y-m-d');
+            if (!isset($groupedByDate[$dateStr])) {
+                $groupedByDate[$dateStr] = [];
+            }
+            $groupedByDate[$dateStr][] = [
+                'id' => $schedule->id,
+                'employee_name' => $schedule->employee?->user?->name ?? 'Unknown',
+                'start_time' => $schedule->start_time,
+                'end_time' => $schedule->end_time,
+            ];
+        }
 
         return response()->json([
             'month' => Carbon::createFromDate($year, $month, 1)->format('Y-m'),
-            'schedules' => $allSchedules,
+            'schedules' => $groupedByDate,
         ]);
     }
 

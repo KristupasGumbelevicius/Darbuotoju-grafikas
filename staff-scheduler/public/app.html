@@ -472,9 +472,10 @@
                 </div>
                 
                 <div class="tabs">
-                    <button class="tab active" onclick="switchTab('mySchedule')">Mano Grafikas</button>
-                    <button class="tab" onclick="switchTab('monthlySchedule')">Mėnesio Grafikas</button>
+                    <button class="tab active" id="myScheduleTab" onclick="switchTab('mySchedule')">Mano Grafikas</button>
+                    <button class="tab" id="monthlyScheduleTab" onclick="switchTab('monthlySchedule')">Mėnesio Grafikas</button>
                     <button class="tab" id="allSchedulesTab" style="display:none;" onclick="switchTab('allSchedules')">Visi Grafikai</button>
+                    <button class="tab" id="employeesTab" style="display:none;" onclick="switchTab('employees')">Darbuotojai</button>
                     <button class="tab" onclick="switchTab('messages')">Žinutės</button>
                 </div>
                 
@@ -521,37 +522,91 @@
                 <!-- All Schedules Tab -->
                 <div class="tab-content" id="allSchedulesContent">
                     <h3>Visi Darbuotojų Grafikai</h3>
-                    
-                    <!-- Create Schedule Form -->
-                    <div class="card" style="margin-bottom: 20px;">
-                        <h4>Sukurti Naują Grafiką</h4>
-                        <form id="createScheduleForm" onsubmit="createSchedule(event)">
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                                <div>
-                                    <label>Darbuotojas:</label>
-                                    <select id="employeeSelect" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                                        <option value="">Pasirinkite...</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label>Data:</label>
-                                    <input type="date" id="scheduleDate" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                                </div>
-                                <div>
-                                    <label>Pradžia:</label>
-                                    <input type="time" id="scheduleStart" value="07:00" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                                </div>
-                                <div>
-                                    <label>Pabaiga:</label>
-                                    <input type="time" id="scheduleEnd" value="19:00" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                                </div>
+
+                    <!-- Schedule Creation Form (Manager/Admin only) -->
+                    <div id="scheduleCreateSection" style="display: none; margin-bottom: 20px; padding: 15px; background: #f5f5f5; border-radius: 8px;">
+                        <h4 style="margin-top: 0;">Pridėti Grafiką Darbuotojui</h4>
+                        <form id="createScheduleForm" onsubmit="createSchedule(event)" style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; align-items: end;">
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Darbuotojas*</label>
+                                <select id="employeeSelect" required onchange="onEmployeeSelected()" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                    <option value="">-- Pasirinkti --</option>
+                                </select>
                             </div>
-                            <button type="submit" class="btn" style="margin-top: 15px; width: auto;">Sukurti Grafiką</button>
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Mėnuo*</label>
+                                <select id="scheduleMonth" required onchange="checkEmployeeWorkHours()" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                    <option value="1">Sausis</option>
+                                    <option value="2">Vasaris</option>
+                                    <option value="3">Kovas</option>
+                                    <option value="4">Balandis</option>
+                                    <option value="5">Gegužė</option>
+                                    <option value="6">Birželis</option>
+                                    <option value="7">Liepa</option>
+                                    <option value="8">Rugpjūtis</option>
+                                    <option value="9">Rugsėjis</option>
+                                    <option value="10">Spalis</option>
+                                    <option value="11">Lapkritis</option>
+                                    <option value="12">Gruodis</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Diena*</label>
+                                <input type="number" id="scheduleDay" required min="1" max="31" placeholder="1-31" onchange="checkEmployeeWorkHours()" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Pamaina*</label>
+                                <select id="scheduleShift" required onchange="updateShiftTimes()" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                    <option value="">-- Pasirinkti --</option>
+                                    <option value="morning">Rytinė (07:00-19:00)</option>
+                                    <option value="evening">Vakarinė (19:00-07:00)</option>
+                                </select>
+                            </div>
+                            <div style="grid-column: 1 / -1;">
+                                <button class="btn" type="submit" style="width: auto;">Pridėti Grafiką</button>
+                                <button class="btn btn-secondary" type="button" onclick="autoFillMonthSchedule()" style="width: auto; margin-left: 10px;">Užpildyti Visą Mėnesį (4+4)</button>
+                                <div id="scheduleValidationWarning" style="display: none; margin-top: 8px; padding: 10px; background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; color: #856404;"></div>
+                            </div>
                         </form>
-                        <div id="createScheduleMessage"></div>
+                        <div id="createScheduleMessage" style="margin-top: 10px;"></div>
+                        <div id="scheduleHoursSummary" style="margin-top: 10px; padding: 10px; background: #e8f4f8; border-radius: 4px; display: none;">
+                            <strong>Praeito mėnesio duomenys:</strong><br>
+                            <div id="scheduleHoursSummaryText"></div>
+                        </div>
                     </div>
-                    
+
                     <div id="allSchedulesList"></div>
+                </div>
+
+                <!-- Employees Tab (Admin management) -->
+                <div class="tab-content" id="employeesContent">
+                    <h3>Darbuotojų Valdymas</h3>
+
+                    <div id="employeeCreateSection" style="display: none; margin-bottom: 20px;">
+                        <h4 style="margin: 10px 0;">Pridėti naują darbuotoją</h4>
+                        <form id="employeeCreateForm" onsubmit="createEmployee(event)" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <input type="text" id="empName" placeholder="Vardas" required>
+                            <input type="email" id="empEmail" placeholder="El. paštas" required>
+                            <input type="password" id="empPassword" placeholder="Laikinas slaptažodis" required>
+                            <select id="empRole" required>
+                                <option value="employee" selected>employee</option>
+                                <option value="manager">manager</option>
+                                <option value="admin">admin</option>
+                            </select>
+                            <input type="text" id="empPosition" placeholder="Pareigos (nebūtina)">
+                            <input type="text" id="empDepartment" placeholder="Skyrius (nebūtina)">
+                            <div style="grid-column: 1 / -1; display: flex; gap: 10px;">
+                                <button class="btn" type="submit" style="width: auto;">Pridėti</button>
+                                <button class="btn btn-danger" type="reset" style="width: auto;">Išvalyti</button>
+                            </div>
+                        </form>
+                        <div id="employeeCreateMessage" style="margin-top: 10px;"></div>
+                    </div>
+
+                    <div>
+                        <h4 style="margin: 10px 0;">Darbuotojų sąrašas</h4>
+                        <div id="employeesList"></div>
+                    </div>
                 </div>
 
                 <!-- Messages Tab -->
@@ -559,12 +614,14 @@
                     <h3>Žinutės</h3>
                     
                     <div style="display: grid; grid-template-columns: 250px 1fr; gap: 20px; min-height: 500px;">
-                        <!-- Conversations List -->
+                        <!-- Conversations + Recipients panel -->
                         <div style="border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;">
                             <div style="background: #f8f9fa; padding: 15px; font-weight: 600; border-bottom: 1px solid #e0e0e0;">
                                 Pokalbiai
                             </div>
                             <div id="conversationsList" style="flex: 1; overflow-y: auto;"></div>
+                            <div style="background: #f8f9fa; padding: 15px; font-weight: 600; border-top: 1px solid #e0e0e0;">Adresatai</div>
+                            <div id="recipientsList" style="max-height: 220px; overflow-y: auto;"></div>
                         </div>
                         
                         <!-- Chat Window -->
@@ -589,10 +646,14 @@
     </div>
 
     <script>
-        // Current dev server (PHP built-in) port
-        const API_URL = 'http://127.0.0.1:8011/api';
+        // Use same-origin API to avoid port/domain mismatch
+        const API_URL = '/api';
         let token = localStorage.getItem('token');
         let currentUser = null;
+        
+        // Track calendar view month
+        let calendarYear = 2026;
+        let calendarMonth = new Date().getMonth() + 1; // Current month (1-12)
 
         // Check if already logged in
         if (token) {
@@ -657,17 +718,204 @@
             roleSpan.textContent = currentUser.role.toUpperCase();
             roleSpan.className = `badge badge-${currentUser.role}`;
             
-            // Show all schedules tab for admin/manager
+            // Išvalyti visus active tab'us
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Show/hide tabs based on role
             if (currentUser.role === 'admin' || currentUser.role === 'manager') {
+                console.log('Admin/Manager - showing allSchedules');
+                
+                // Hide "Mano grafikas" tab
+                document.getElementById('myScheduleTab').style.display = 'none';
+                
+                // Show "Visi grafikai" tab
                 document.getElementById('allSchedulesTab').style.display = 'block';
-                loadEmployees(); // Load employees for dropdown
+                document.getElementById('allSchedulesTab').classList.add('active');
+                
+                // Hide "Mėnesio Grafikas" for admin
+                document.getElementById('monthlyScheduleTab').style.display = (currentUser.role === 'admin') ? 'none' : 'block';
+
+                // Employees management: show tab; creation only for admin
+                document.getElementById('employeesTab').style.display = 'block';
+                if (currentUser.role === 'admin') {
+                    document.getElementById('employeeCreateSection').style.display = 'block';
+                } else {
+                    document.getElementById('employeeCreateSection').style.display = 'none';
+                }
+                
+                // Show schedule creation form (both admin and manager)
+                document.getElementById('scheduleCreateSection').style.display = 'block';
+                // Load employee dropdown for schedule creation
+                loadEmployees();
+                
+                // Activate allSchedulesContent
+                document.getElementById('allSchedulesContent').classList.add('active');
+                
+                // Load schedules
+                loadAllSchedules();
+                // Preload employees list for management
+                loadEmployeesAdmin();
+            } else {
+                console.log('Employee - showing mySchedule');
+                
+                // Show "Mano grafikas"
+                document.getElementById('myScheduleTab').style.display = 'block';
+                document.getElementById('myScheduleTab').classList.add('active');
+                
+                // Activate myScheduleContent
+                document.getElementById('myScheduleContent').classList.add('active');
+                
+                // Hide "Visi grafikai"
+                document.getElementById('allSchedulesTab').style.display = 'none';
+                
+                // Load my schedule
+                loadMySchedule();
             }
             
             // Set current month and year
             document.getElementById('yearInput').value = 2026;
             document.getElementById('monthInput').value = 1; // Sausis
             
-            loadMySchedule();
+            // Set schedule month to current month
+            const today = new Date();
+            document.getElementById('scheduleMonth').value = today.getMonth() + 1;
+        }
+
+        function updateShiftTimes() {
+            const shift = document.getElementById('scheduleShift').value;
+            // Auto-update is now handled in createSchedule()
+            // Just trigger work hours check
+            checkEmployeeWorkHours();
+        }
+
+        async function checkEmployeeWorkHours() {
+            const empId = document.getElementById('employeeSelect').value;
+            const month = document.getElementById('scheduleMonth').value;
+            const day = document.getElementById('scheduleDay').value;
+            
+            if (!empId) {
+                document.getElementById('scheduleHoursSummary').style.display = 'none';
+                document.getElementById('scheduleValidationWarning').style.display = 'none';
+                return;
+            }
+
+            // If month changed but day is still filled, clear day to recalculate
+            // This ensures fresh validation for the new month
+            if (day) {
+                // Keep day as is for now, will check cycle below
+            }
+
+            if (!month) {
+                document.getElementById('scheduleHoursSummary').style.display = 'none';
+                document.getElementById('scheduleValidationWarning').style.display = 'none';
+                return;
+            }
+
+            try {
+                const year = 2026; // Current year
+                
+                // Fetch CURRENT month data
+                const response = await fetch(`${API_URL}/schedules/monthly/${empId}?year=${year}&month=${month}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) {
+                    document.getElementById('scheduleHoursSummary').style.display = 'none';
+                    return;
+                }
+
+                const data = await response.json();
+                if (!data.summary || !data.schedule) {
+                    document.getElementById('scheduleHoursSummary').style.display = 'none';
+                    return;
+                }
+
+                // Show current month summary
+                const summary = data.summary;
+                let summaryHtml = `
+                    Bendros valandos šio mėnesio: ${summary.total_hours || 0}h <br>
+                    Darbo dienos: ${summary.working_days || 0}<br>
+                    Poilsio dienos: ${summary.rest_days || 0}
+                `;
+
+                // Check if adding another 12h shift would exceed limits THIS MONTH
+                const totalWithNew = (summary.total_hours || 0) + 12;
+                
+                // Lithuanian labour law: max 48 hours/week, so monthly ~190-200 hours
+                const maxMonthlyHours = 190;
+
+                if (totalWithNew > maxMonthlyHours) {
+                    summaryHtml += `<br><strong style="color: #d32f2f;">⚠️ Su nauja pamaina: ${totalWithNew}h (limitas ~${maxMonthlyHours}h)</strong>`;
+                    document.getElementById('scheduleValidationWarning').innerHTML = `
+                        ⚠️ <strong>Dėmesio:</strong> Pridėjus šią pamainavalau šis mėnesis būtų ${totalWithNew}h (limitas ~${maxMonthlyHours}h)
+                    `;
+                    document.getElementById('scheduleValidationWarning').style.display = 'block';
+                } else {
+                    document.getElementById('scheduleValidationWarning').style.display = 'none';
+                }
+
+                // Check 4+4 work/rest cycle
+                if (day) {
+                    const cycleWarning = check4Plus4Cycle(data.schedule, month, day);
+                    if (cycleWarning) {
+                        summaryHtml += `<br><strong style="color: #d32f2f;">${cycleWarning}</strong>`;
+                        document.getElementById('scheduleValidationWarning').innerHTML = cycleWarning;
+                        document.getElementById('scheduleValidationWarning').style.display = 'block';
+                    }
+                }
+
+                document.getElementById('scheduleHoursSummaryText').innerHTML = summaryHtml;
+                document.getElementById('scheduleHoursSummary').style.display = 'block';
+            } catch (error) {
+                console.warn('Could not fetch month data:', error);
+                document.getElementById('scheduleHoursSummary').style.display = 'none';
+            }
+        }
+
+        function check4Plus4Cycle(schedule, month, selectedDay) {
+            // Build a map of working days in the month
+            const workingDays = new Set();
+            schedule.forEach(dayData => {
+                if (dayData.is_working_day) {
+                    const dateStr = dayData.date; // Format: YYYY-MM-DD
+                    const d = new Date(dateStr);
+                    workingDays.add(d.getDate());
+                }
+            });
+
+            const dayNum = parseInt(selectedDay);
+            
+            // Count consecutive working days BEFORE the selected day (going backwards)
+            let consecutiveWorkBefore = 0;
+            for (let i = dayNum - 1; i >= 1; i--) {
+                if (workingDays.has(i)) {
+                    consecutiveWorkBefore++;
+                } else {
+                    break;
+                }
+            }
+
+            // If employee already has 4 consecutive work days before selected day, they need rest
+            if (consecutiveWorkBefore >= 4) {
+                // They must have 4 rest days. Count consecutive rest days after the last work day
+                const lastWorkDay = dayNum - consecutiveWorkBefore - 1;
+                let consecutiveRestDays = 0;
+                for (let i = lastWorkDay + 1; i < dayNum; i++) {
+                    if (!workingDays.has(i)) {
+                        consecutiveRestDays++;
+                    } else {
+                        consecutiveRestDays = 0; // Reset if work day found
+                    }
+                }
+
+                if (consecutiveRestDays < 4) {
+                    const nextAvailable = lastWorkDay + 1 + 4; // Last work day + 1 + 4 rest days
+                    return `⚠️ Darbuotojas turi 4 iš eilės dirbtų dienų (iki ${dayNum-consecutiveWorkBefore}). Turi turėti 4 išeiginių. Gali dirbti nuo ${nextAvailable} d.`;
+                }
+            }
+
+            return null;
         }
 
         async function loadEmployees() {
@@ -680,6 +928,7 @@
                 
                 const employees = await response.json();
                 const select = document.getElementById('employeeSelect');
+                const currentValue = select.value; // Remember current selection
                 
                 employees.forEach(emp => {
                     const option = document.createElement('option');
@@ -687,8 +936,21 @@
                     option.textContent = `${emp.user.name} (${emp.position})`;
                     select.appendChild(option);
                 });
+                
+                // Restore previous selection if it existed
+                if (currentValue) {
+                    select.value = currentValue;
+                }
             } catch (error) {
                 console.error('Failed to load employees:', error);
+            }
+        }
+
+        function onEmployeeSelected() {
+            // When employee is selected, immediately show their work cycle for current month
+            const empId = document.getElementById('employeeSelect').value;
+            if (empId) {
+                checkEmployeeWorkHours();
             }
         }
 
@@ -698,11 +960,25 @@
             const messageDiv = document.getElementById('createScheduleMessage');
             messageDiv.innerHTML = '<div class="loading">⏳ Kuriama...</div>';
             
+            // Build date from month and day
+            const year = 2026; // Current year
+            const month = String(document.getElementById('scheduleMonth').value).padStart(2, '0');
+            const day = String(document.getElementById('scheduleDay').value).padStart(2, '0');
+            const dateStr = `${year}-${month}-${day}`;
+            
+            // Get shift times
+            const shift = document.getElementById('scheduleShift').value;
+            let startTime = '07:00', endTime = '19:00';
+            if (shift === 'evening') {
+                startTime = '19:00';
+                endTime = '07:00';
+            }
+            
             const data = {
                 employee_id: parseInt(document.getElementById('employeeSelect').value),
-                date: document.getElementById('scheduleDate').value,
-                start_time: document.getElementById('scheduleStart').value,
-                end_time: document.getElementById('scheduleEnd').value
+                date: dateStr,
+                start_time: startTime,
+                end_time: endTime
             };
             
             try {
@@ -715,23 +991,151 @@
                     body: JSON.stringify(data)
                 });
                 
-                const result = await response.json();
+                // Read response once and reuse
+                const responseText = await response.text();
+                let result = {};
+                
+                try {
+                    result = JSON.parse(responseText);
+                } catch (e) {
+                    // Not JSON, that's okay
+                }
                 
                 if (response.ok) {
                     messageDiv.innerHTML = '<div class="alert alert-success">✅ Grafikas sėkmingai sukurtas!</div>';
                     document.getElementById('createScheduleForm').reset();
+                    
+                    // Switch calendar to the month where schedule was created
+                    calendarMonth = parseInt(month);
+                    calendarYear = parseInt(year);
                     loadAllSchedules(); // Refresh list
                     setTimeout(() => messageDiv.innerHTML = '', 3000);
                 } else {
                     let errorMsg = result.message || 'Nepavyko sukurti grafiko';
-                    if (result.errors && Array.isArray(result.errors)) {
-                        errorMsg += ':\n' + result.errors.join('\n');
+                    if (result.errors) {
+                        if (Array.isArray(result.errors)) {
+                            errorMsg += ':\n' + result.errors.join('\n');
+                        } else {
+                            errorMsg += ':\n' + JSON.stringify(result.errors);
+                        }
                     }
-                    messageDiv.innerHTML = `<div class="alert alert-error">${errorMsg}</div>`;
+                    if (result.stats) {
+                        errorMsg += '\n\nStatistika:\n' + JSON.stringify(result.stats, null, 2);
+                    }
+                    messageDiv.innerHTML = `<div class="alert alert-error">${errorMsg.replace(/\n/g, '<br>')}</div>`;
                 }
             } catch (error) {
                 messageDiv.innerHTML = `<div class="alert alert-error">Klaida: ${error.message}</div>`;
             }
+        }
+
+        async function autoFillMonthSchedule() {
+            const employeeId = document.getElementById('employeeSelect').value;
+            const month = document.getElementById('scheduleMonth').value;
+            const startDay = document.getElementById('scheduleDay').value;
+            const shift = document.getElementById('scheduleShift').value;
+            
+            if (!employeeId || !month || !startDay || !shift) {
+                alert('Pasirinkite darbuotoją, mėnesį, dieną ir pamainos tipą!');
+                return;
+            }
+            
+            const messageDiv = document.getElementById('createScheduleMessage');
+            messageDiv.innerHTML = '<div class="loading">⏳ Užpildomi grafikai...</div>';
+            
+            const year = 2026;
+            const startDate = new Date(year, parseInt(month) - 1, parseInt(startDay));
+            const monthEnd = new Date(year, parseInt(month), 0).getDate();
+            
+            // Get shift times
+            let startTime = '07:00', endTime = '19:00';
+            if (shift === 'evening') {
+                startTime = '19:00';
+                endTime = '07:00';
+            }
+            
+            let workDaysCount = 0;
+            let restDaysCount = 0;
+            let isWorkingPhase = true; // Start with working phase
+            let successCount = 0;
+            let failCount = 0;
+            const errors = [];
+            
+            // Generate 4+4 schedule for the month
+            for (let day = parseInt(startDay); day <= monthEnd; day++) {
+                const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                
+                if (isWorkingPhase) {
+                    // Working phase: add schedule
+                    if (workDaysCount < 4) {
+                        const data = {
+                            employee_id: parseInt(employeeId),
+                            date: dateStr,
+                            start_time: startTime,
+                            end_time: endTime
+                        };
+                        
+                        try {
+                            const response = await fetch(`${API_URL}/schedules`, {
+                                method: 'POST',
+                                headers: {
+                                    'Authorization': `Bearer ${token}`,
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify(data)
+                            });
+                            
+                            if (response.ok) {
+                                successCount++;
+                                workDaysCount++;
+                                
+                                if (workDaysCount === 4) {
+                                    isWorkingPhase = false;
+                                    restDaysCount = 0;
+                                }
+                            } else {
+                                failCount++;
+                                const text = await response.text();
+                                try {
+                                    const result = JSON.parse(text);
+                                    if (result.errors) {
+                                        errors.push(`${dateStr}: ${Array.isArray(result.errors) ? result.errors[0] : result.errors}`);
+                                    }
+                                } catch (e) {}
+                            }
+                        } catch (error) {
+                            failCount++;
+                            errors.push(`${dateStr}: ${error.message}`);
+                        }
+                    }
+                } else {
+                    // Rest phase: skip (no schedule)
+                    restDaysCount++;
+                    
+                    if (restDaysCount === 4) {
+                        isWorkingPhase = true;
+                        workDaysCount = 0;
+                    }
+                }
+            }
+            
+            // Show results
+            let resultMsg = `<div class="alert alert-success">✅ Užpildyta! Pridėta ${successCount} grafikų`;
+            if (failCount > 0) {
+                resultMsg += `, Nepavyko ${failCount}`;
+            }
+            resultMsg += '</div>';
+            
+            if (errors.length > 0) {
+                resultMsg += '<div class="alert alert-warning" style="margin-top: 10px;"><strong>Problemos:</strong><br>' + errors.slice(0, 3).join('<br>') + (errors.length > 3 ? '<br>...' : '') + '</div>';
+            }
+            
+            messageDiv.innerHTML = resultMsg;
+            
+            // Reload calendar after a short delay
+            setTimeout(() => {
+                loadAllSchedules();
+            }, 1000);
         }
 
         function logout() {
@@ -793,27 +1197,145 @@
         function switchTab(tabName) {
             // Update tab buttons
             document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
-            event.target.classList.add('active');
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
             
             // Update tab content
             document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
             
             if (tabName === 'mySchedule') {
+                // Skip if user doesn't have employee profile
+                if (currentUser.role === 'admin' || currentUser.role === 'manager') {
+                    console.warn('Admin/Manager cannot access mySchedule');
+                    return;
+                }
                 document.getElementById('myScheduleContent').classList.add('active');
                 loadMySchedule();
             } else if (tabName === 'monthlySchedule') {
+                // Only allow employees
+                if (currentUser.role === 'admin' || currentUser.role === 'manager') {
+                    console.warn('Admin/Manager should use allSchedules instead');
+                    switchTab('allSchedules');
+                    return;
+                }
                 document.getElementById('monthlyScheduleContent').classList.add('active');
                 loadMonthlySchedule();
             } else if (tabName === 'allSchedules') {
                 document.getElementById('allSchedulesContent').classList.add('active');
+                loadEmployees(); // Load for the form dropdown
                 loadAllSchedules();
             } else if (tabName === 'messages') {
                 document.getElementById('messagesContent').classList.add('active');
                 loadConversations();
+            } else if (tabName === 'employees') {
+                document.getElementById('employeesContent').classList.add('active');
+                loadEmployeesAdmin();
+            }
+        }
+
+        async function loadEmployeesAdmin() {
+            try {
+                const container = document.getElementById('employeesList');
+                container.innerHTML = '<div class="loading">⏳ Kraunama...</div>';
+
+                const response = await fetch(`${API_URL}/employees`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const employees = await response.json();
+                if (!employees || employees.length === 0) {
+                    container.innerHTML = '<p>Nėra darbuotojų.</p>';
+                    return;
+                }
+
+                let html = '<table class="schedule-table"><thead><tr>'+
+                    '<th>Vardas</th><th>El. paštas</th><th>Rolė</th><th>Pareigos</th><th>Skyrius</th>'+
+                    (currentUser.role === 'admin' ? '<th>Veiksmai</th>' : '')+
+                    '</tr></thead><tbody>';
+
+                employees.forEach(emp => {
+                    html += `<tr>
+                        <td>${emp.user?.name || ''}</td>
+                        <td>${emp.user?.email || ''}</td>
+                        <td>${emp.user?.role || ''}</td>
+                        <td>${emp.position || ''}</td>
+                        <td>${emp.department || ''}</td>
+                        ${currentUser.role === 'admin' ? `<td><button class="btn btn-danger" style="width:auto" onclick="deleteEmployee(${emp.id})">Trinti</button></td>` : ''}
+                    </tr>`;
+                });
+
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            } catch (error) {
+                document.getElementById('employeesList').innerHTML = `<div class="alert alert-error">Klaida: ${error.message}</div>`;
+            }
+        }
+
+        async function createEmployee(event) {
+            event.preventDefault();
+            const msg = document.getElementById('employeeCreateMessage');
+            msg.innerHTML = '<div class="loading">⏳ Kuriama...</div>';
+
+            const payload = {
+                name: document.getElementById('empName').value.trim(),
+                email: document.getElementById('empEmail').value.trim(),
+                password: document.getElementById('empPassword').value.trim(),
+                role: document.getElementById('empRole').value,
+                position: document.getElementById('empPosition').value.trim() || null,
+                department: document.getElementById('empDepartment').value.trim() || null,
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/employees`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || 'Nepavyko sukurti darbuotojo');
+                }
+
+                msg.innerHTML = '<div class="alert alert-success">✅ Darbuotojas sukurtas</div>';
+                document.getElementById('employeeCreateForm').reset();
+                loadEmployeesAdmin();
+                setTimeout(() => msg.innerHTML = '', 2500);
+            } catch (error) {
+                msg.innerHTML = `<div class="alert alert-error">Klaida: ${error.message}</div>`;
+            }
+        }
+
+        async function deleteEmployee(employeeId) {
+            if (!confirm('Ar tikrai trinti darbuotoją?')) return;
+            try {
+                const response = await fetch(`${API_URL}/employees/${employeeId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                loadEmployeesAdmin();
+            } catch (error) {
+                alert('Klaida trinant: ' + error.message);
             }
         }
 
         async function loadMySchedule() {
+            // Prevent loading if user is admin/manager
+            if (currentUser.role === 'admin' || currentUser.role === 'manager') {
+                console.warn('Admin/Manager role should not load mySchedule');
+                return;
+            }
+            
             const container = document.getElementById('myScheduleList');
             container.innerHTML = '<div class="loading">⏳ Kraunama...</div>';
             
@@ -823,10 +1345,13 @@
                 });
                 
                 if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
+                    const errorData = await response.json().catch(() => ({ message: 'Klaida' }));
+                    container.innerHTML = `<div class="alert alert-error">${errorData.message || errorData.error || 'Nepavyko krausti grafiko'}</div>`;
+                    return;
                 }
                 
                 const schedules = await response.json();
+                console.log('My schedules:', schedules);
                 
                 if (!Array.isArray(schedules)) {
                     container.innerHTML = '<p>Jūs dar neturite jokio grafiko.</p>';
@@ -1143,35 +1668,125 @@
             container.innerHTML = '<div class="loading">⏳ Kraunama...</div>';
             
             try {
-                const response = await fetch(`${API_URL}/schedules`, {
+                const year = calendarYear;
+                const month = calendarMonth;
+                
+                console.log('Loading schedules for:', year, month);
+                
+                const response = await fetch(`${API_URL}/schedules/monthly-all?year=${year}&month=${month}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 
-                const schedules = await response.json();
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
                 
-                if (schedules.length === 0) {
-                    container.innerHTML = '<p>Nėra sukurtų grafikų.</p>';
+                const data = await response.json();
+                console.log('API Response:', data);
+                
+                if (!data.schedules || Object.keys(data.schedules).length === 0) {
+                    container.innerHTML = '<p>Nėra sukurtų grafikų šiam mėnesiui.</p>';
                     return;
                 }
                 
-                let html = '<table class="schedule-table"><thead><tr><th>Darbuotojas</th><th>Data</th><th>Pradžia</th><th>Pabaiga</th><th>Valandos</th></tr></thead><tbody>';
+                // Build monthly calendar
+                const monthDate = new Date(year, month - 1, 1);
+                const daysInMonth = new Date(year, month, 0).getDate();
+                const firstDayOfWeek = monthDate.getDay();
+                const startDay = firstDayOfWeek === 0 ? 7 : firstDayOfWeek;
                 
-                schedules.forEach(schedule => {
-                    const hours = calculateHours(schedule.start_time, schedule.end_time);
-                    html += `<tr>
-                        <td>${schedule.employee.user.name}</td>
-                        <td>${schedule.date}</td>
-                        <td>${schedule.start_time}</td>
-                        <td>${schedule.end_time}</td>
-                        <td>${hours.toFixed(1)}h</td>
-                    </tr>`;
+                // Month navigation
+                const monthNames = ['Sausis', 'Vasaris', 'Kovas', 'Balandis', 'Gegužė', 'Birželis',
+                                   'Liepa', 'Rugpjūtis', 'Rugsėjis', 'Spalis', 'Lapkritis', 'Gruodis'];
+                
+                let html = `<div style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
+                    <button onclick="changeCalendarMonth(-1)" style="padding: 8px 15px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">← Ankstesnis</button>
+                    <h3 style="text-align: center; color: #333; margin: 0; flex: 1;">${monthNames[month - 1].toUpperCase()} ${year}</h3>
+                    <button onclick="changeCalendarMonth(1)" style="padding: 8px 15px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Kitas →</button>
+                </div>`;
+                
+                html += '<table style="width: 100%; border-collapse: collapse; table-layout: fixed;"><thead><tr>';
+                ['Pirmadienis', 'Antradienis', 'Trečiadienis', 'Ketvirtadienis', 'Penktadienis', 'Šeštadienis', 'Sekmadienis'].forEach(day => {
+                    html += `<th style="border: 1px solid #ddd; padding: 10px; background: #667eea; color: white; font-weight: 600; text-align: center;">${day}</th>`;
                 });
+                html += '</tr></thead><tbody><tr>';
                 
-                html += '</tbody></table>';
+                // Empty cells before first day
+                for (let i = 1; i < startDay; i++) {
+                    html += '<td style="border: 1px solid #ddd; min-height: 100px; background: #f9f9f9;"></td>';
+                }
+                
+                // Define colors for different employees
+                const employeeColors = {};
+                let colorIndex = 0;
+                const colors = ['#667eea', '#764ba2', '#28a745', '#ffc107', '#e74c3c', '#3498db', '#9b59b6', '#1abc9c'];
+                
+                // Calendar days
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const daySchedules = data.schedules[dateStr] || [];
+                    
+                    const today = new Date();
+                    const isToday = (today.getDate() === day && today.getMonth() + 1 === month && today.getFullYear() === year);
+                    
+                    html += `<td style="border: 1px solid #ddd; min-height: 100px; padding: 8px; vertical-align: top; background: ${isToday ? '#e8f4ff' : 'white'};">`;
+                    html += `<div style="font-weight: bold; margin-bottom: 8px; color: ${isToday ? '#667eea' : '#333'}; font-size: 14px;">${day}</div>`;
+                    
+                    daySchedules.forEach(schedule => {
+                        const employeeName = schedule.employee_name || 'N/A';
+                        
+                        // Assign consistent color to each employee
+                        if (!employeeColors[employeeName]) {
+                            employeeColors[employeeName] = colors[colorIndex % colors.length];
+                            colorIndex++;
+                        }
+                        
+                        const color = employeeColors[employeeName];
+                        html += `<div style="background: ${color}; color: white; padding: 6px; margin: 4px 0; border-radius: 4px; font-size: 11px; line-height: 1.4; box-shadow: 0 1px 3px rgba(0,0,0,0.2);">
+                            <div style="font-weight: 600; margin-bottom: 2px;">${employeeName}</div>
+                            <div style="opacity: 0.95;">${schedule.start_time} - ${schedule.end_time}</div>
+                        </div>`;
+                    });
+                    
+                    html += '</td>';
+                    
+                    // New row after Sunday
+                    if ((day + startDay - 1) % 7 === 0 && day !== daysInMonth) {
+                        html += '</tr><tr>';
+                    }
+                }
+                
+                // Fill remaining cells in last row
+                const totalCells = daysInMonth + startDay - 1;
+                const remaining = 7 - (totalCells % 7);
+                if (remaining < 7) {
+                    for (let i = 0; i < remaining; i++) {
+                        html += '<td style="border: 1px solid #ddd; background: #f9f9f9;"></td>';
+                    }
+                }
+                
+                html += '</tr></tbody></table>';
                 container.innerHTML = html;
+                console.log('Calendar rendered successfully');
             } catch (error) {
+                console.error('Error loading schedules:', error);
                 container.innerHTML = `<div class="alert alert-error">Klaida: ${error.message}</div>`;
             }
+        }
+        
+        function changeCalendarMonth(direction) {
+            calendarMonth += direction;
+            
+            // Handle year transitions
+            if (calendarMonth > 12) {
+                calendarMonth = 1;
+                calendarYear += 1;
+            } else if (calendarMonth < 1) {
+                calendarMonth = 12;
+                calendarYear -= 1;
+            }
+            
+            loadAllSchedules();
         }
 
         function calculateHours(start, end) {
@@ -1189,10 +1804,18 @@
 
         // ==================== MESSAGES FUNCTIONS ====================
         let currentConversationId = null;
+        // Prevent flicker by avoiding repeated clears while fetching
+        let conversationsLoading = false;
+        let recipientsLoading = false;
 
         async function loadConversations() {
+            if (conversationsLoading) return; // skip overlapping refreshes
+            conversationsLoading = true;
             const container = document.getElementById('conversationsList');
-            container.innerHTML = '<div class="loading">⏳ Kraunama...</div>';
+            const hasContent = (container.innerHTML || '').trim().length > 0;
+            if (!hasContent) {
+                container.innerHTML = '<div class="loading">⏳ Kraunama...</div>';
+            }
             
             try {
                 const response = await fetch(`${API_URL}/messages/conversations`, {
@@ -1203,10 +1826,7 @@
                 
                 const conversations = await response.json();
                 
-                if (!conversations || conversations.length === 0) {
-                    await loadRecipients();
-                    return;
-                }
+                // Render conversations list (may be empty)
                 
                 let html = '';
                 conversations.forEach(conv => {
@@ -1221,14 +1841,27 @@
                 });
                 
                 container.innerHTML = html;
+
+                // Always show recipients so users can start new chats anytime
+                const excludeIds = (conversations || []).map(c => parseInt(c.user_id)).filter(Boolean);
+                await loadRecipients(excludeIds);
             } catch (error) {
-                container.innerHTML = `<div class="alert alert-error" style="margin: 10px;">Klaida: ${error.message}</div>`;
+                // Keep existing list on error to avoid flicker
+                if (!hasContent) {
+                    container.innerHTML = `<div class="alert alert-error" style="margin: 10px;">Klaida: ${error.message}</div>`;
+                }
             }
+            conversationsLoading = false;
         }
 
-        async function loadRecipients() {
-            const container = document.getElementById('conversationsList');
-            container.innerHTML = '<div class="loading">⏳ Kraunama adresatai...</div>';
+        async function loadRecipients(excludeIds = []) {
+            if (recipientsLoading) return; // skip overlapping refreshes
+            recipientsLoading = true;
+            const container = document.getElementById('recipientsList');
+            const hasContent = (container.innerHTML || '').trim().length > 0;
+            if (!hasContent) {
+                container.innerHTML = '<div class="loading">⏳ Kraunama adresatai...</div>';
+            }
             
             try {
                 const response = await fetch(`${API_URL}/messages/recipients`, {
@@ -1239,13 +1872,15 @@
 
                 const users = await response.json();
 
-                if (!users || users.length === 0) {
-                    container.innerHTML = '<p style="padding: 15px; color: #999;">Nėra kam rašyti</p>';
+                const filtered = (users || []).filter(u => !excludeIds.includes(parseInt(u.id)) && u.id !== currentUser.id);
+                if (filtered.length === 0) {
+                    container.innerHTML = '<p style="padding: 10px; color: #999;">Nėra naujų adresatų</p>';
+                    recipientsLoading = false;
                     return;
                 }
 
-                let html = '<div style="padding:10px; font-weight:600; color:#555;">Adresatai</div>';
-                users.forEach(user => {
+                let html = '';
+                filtered.forEach(user => {
                     const safeName = (user.name || '').replace(/'/g, "\\'");
                     html += `
                         <div class="conversation-item" data-user-id="${user.id}" onclick="openConversation(${parseInt(user.id)}, '${safeName}', event)">
@@ -1257,8 +1892,12 @@
 
                 container.innerHTML = html;
             } catch (error) {
-                container.innerHTML = `<div class="alert alert-error" style="margin: 10px;">Klaida: ${error.message}</div>`;
+                // Keep existing list on error to avoid flicker
+                if (!hasContent) {
+                    container.innerHTML = `<div class="alert alert-error" style="margin: 10px;">Klaida: ${error.message}</div>`;
+                }
             }
+            recipientsLoading = false;
         }
 
         async function openConversation(userId, userName, evt) {
@@ -1371,7 +2010,7 @@
             }
         }
 
-        // Auto-reload conversations every 5 seconds
+        // Auto-reload conversations + recipients every 5 seconds
         setInterval(() => {
             if (document.getElementById('messagesContent').classList.contains('active')) {
                 loadConversations();

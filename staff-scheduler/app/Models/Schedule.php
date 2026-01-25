@@ -10,15 +10,10 @@ class Schedule extends Model
     protected $fillable = ['employee_id', 'date', 'start_time', 'end_time', 'created_by'];
 
     protected $casts = [
-        'date' => 'date:Y-m-d',
+        'date' => 'date:Y-m-d', // Only date, no time
     ];
 
-    public ?int $id = null;
-    public ?int $employee_id = null;
-    public ?string $date = null;
-    public ?string $start_time = null;
-    public ?string $end_time = null;
-    public ?int $created_by = null;
+    protected $visible = ['id', 'employee_id', 'date', 'start_time', 'end_time', 'created_by', 'employee'];
 
     public function employee(): BelongsTo
     {
@@ -30,4 +25,3 @@ class Schedule extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 }
-

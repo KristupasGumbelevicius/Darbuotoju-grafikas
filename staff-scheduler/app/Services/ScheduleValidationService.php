@@ -87,15 +87,15 @@ class ScheduleValidationService
                 $restDays
             );
         }
-
-        // 6. Validuoti, kad bent vienas dirba šią dieną
-        // Ši validacija taikoma tik kuriant naują grafiką
-        if (!$existingSchedule) {
-            $dateValidation = $this->validateAtLeastOneWorksOnDate($date, $existingSchedule);
-            if (!$dateValidation['valid']) {
-                $errors = array_merge($errors, $dateValidation['errors']);
-            }
+        // 6. Validuoti 4+4 ciklą (4 darbo dienos + 4 išeiginės)
+        $cycle44Validation = $this->validate4Plus4Cycle($employee, $date);
+        if (!$cycle44Validation['valid']) {
+            $errors = array_merge($errors, $cycle44Validation['errors']);
         }
+
+        // Note: We removed the "at least one employee works per day" validation
+        // because it's too restrictive when manually adding individual schedules.
+        // Managers can add schedules one by one without this constraint.
 
         return [
             'valid' => empty($errors),
@@ -108,6 +108,63 @@ class ScheduleValidationService
                 'rest_days' => $restDays,
             ]
         ];
+    }
+
+    /**
+     * Validuoti 4+4 ciklą: jei dirbo 4 iš eilės dienas, turi turėti 4 išeiginės
+     */
+    private function validate4Plus4Cycle(Employee $employee, Carbon $targetDate): array
+    {
+        // Čekuojame iš eilės dirbtus dienas PRIEŠ šią dieną
+        $consecutiveWorkDays = 0;
+        $currentDate = $targetDate->copy()->subDay();
+
+        while ($consecutiveWorkDays < 10) {
+            if (Schedule::where('employee_id', $employee->getKey())
+                ->where('date', $currentDate->toDateString())
+                ->exists()) {
+                $consecutiveWorkDays++;
+                $currentDate->subDay();
+            } else {
+                break;
+            }
+        }
+
+        // Jei jau dirbo 4 iš eilės, turi turėti 4 poilsio dienas
+        if ($consecutiveWorkDays >= 4) {
+            // Tikriname kiek poilsio dienų po paskutinės darbo dienos
+            $lastWorkDate = $targetDate->copy()->subDays($consecutiveWorkDays + 1);
+            $consecutiveRestDays = 0;
+            $checkDate = $lastWorkDate->copy()->addDay();
+
+            while ($consecutiveRestDays < 10 && $checkDate->lessThan($targetDate)) {
+                if (!Schedule::where('employee_id', $employee->getKey())
+                    ->where('date', $checkDate->toDateString())
+                    ->exists()) {
+                    $consecutiveRestDays++;
+                    $checkDate->addDay();
+                } else {
+                    $consecutiveRestDays = 0; // Sugrįžta į nulį jei sutinkame darbo dieną
+                    $checkDate->addDay();
+                }
+            }
+
+            if ($consecutiveRestDays < 4) {
+                $nextAvailableDate = $lastWorkDate->copy()->addDays(5); // +1 (last work day) + 4 rest days
+                return [
+                    'valid' => false,
+                    'errors' => [
+                        sprintf(
+                            'Darbuotojas turėjo 4 iš eilės darbo dienas (iki %s). Privalomas 4 dienų poilsis. Gali dirbti nuo %s.',
+                            $targetDate->copy()->subDays($consecutiveWorkDays)->toDateString(),
+                            $nextAvailableDate->toDateString()
+                        )
+                    ]
+                ];
+            }
+        }
+
+        return ['valid' => true, 'errors' => []];
     }
 
     /**
@@ -136,7 +193,7 @@ class ScheduleValidationService
         $weekStart = $date->copy()->startOfWeek();
         $weekEnd = $date->copy()->endOfWeek();
 
-        $query = Schedule::where('employee_id', $employee->id)
+        $query = Schedule::where('employee_id', $employee->getKey())
             ->whereBetween('date', [$weekStart, $weekEnd]);
 
         if ($excluding) {
@@ -158,7 +215,7 @@ class ScheduleValidationService
         $monthStart = $date->copy()->startOfMonth();
         $monthEnd = $date->copy()->endOfMonth();
 
-        $query = Schedule::where('employee_id', $employee->id)
+        $query = Schedule::where('employee_id', $employee->getKey())
             ->whereBetween('date', [$monthStart, $monthEnd]);
 
         if ($excluding) {
@@ -182,8 +239,8 @@ class ScheduleValidationService
 
         // Tikrinti atgal nuo tikslinės dienos
         while ($currentDate->greaterThanOrEqualTo($targetDate->copy()->subDays(10))) {
-            if (Schedule::where('employee_id', $employee->id)
-                ->where('date', $currentDate)
+            if (Schedule::where('employee_id', $employee->getKey())
+                ->where('date', $currentDate->toDateString())
                 ->exists()) {
                 $consecutiveDays++;
                 $currentDate->subDay();
@@ -203,7 +260,7 @@ class ScheduleValidationService
         $weekStart = $date->copy()->startOfWeek();
         $weekEnd = $date->copy()->endOfWeek();
 
-        $workingDays = Schedule::where('employee_id', $employee->id)
+        $workingDays = Schedule::where('employee_id', $employee->getKey())
             ->whereBetween('date', [$weekStart, $weekEnd])
             ->selectRaw('DISTINCT DATE(date) as date')
             ->count();
@@ -220,7 +277,7 @@ class ScheduleValidationService
         $monthStart = $date->copy()->startOfMonth();
         $monthEnd = $date->copy()->endOfMonth();
 
-        $schedules = Schedule::where('employee_id', $employee->id)
+        $schedules = Schedule::where('employee_id', $employee->getKey())
             ->whereBetween('date', [$monthStart, $monthEnd])
             ->get();
 
@@ -272,7 +329,7 @@ class ScheduleValidationService
         }
 
         return [
-            'employee_id' => $employee->id,
+            'employee_id' => $employee->getKey(),
             'employee_name' => $employee->user->name,
             'month' => $date->format('Y-m'),
             'month_name' => $this->getMonthName($month),
