@@ -726,8 +726,8 @@
                 document.getElementById('allSchedulesTab').style.display = 'block';
                 document.getElementById('allSchedulesTab').classList.add('active');
                 
-                // Hide "Mėnesio Grafikas" for admin
-                document.getElementById('monthlyScheduleTab').style.display = (currentUser.role === 'admin') ? 'none' : 'block';
+                // Hide "Mėnesio Grafikas" for both admin and manager
+                document.getElementById('monthlyScheduleTab').style.display = 'none';
 
                 // Employees management: show tab; creation only for admin
                 document.getElementById('employeesTab').style.display = 'block';
@@ -845,7 +845,7 @@
                 if (totalWithNew > maxMonthlyHours) {
                     summaryHtml += `<br><strong style="color: #d32f2f;"> Su nauja pamaina: ${totalWithNew}h (limitas ~${maxMonthlyHours}h)</strong>`;
                     document.getElementById('scheduleValidationWarning').innerHTML = `
-                         <strong>Dėmesio:</strong> Pridėjus šią pamainavalau šis mėnesis būtų ${totalWithNew}h (limitas ~${maxMonthlyHours}h)
+                         <strong>Dėmesio:</strong> Pridėjus šią pamaina šis mėnesis būtų ${totalWithNew}h (limitas ~${maxMonthlyHours}h)
                     `;
                     document.getElementById('scheduleValidationWarning').style.display = 'block';
                 } else {
@@ -925,17 +925,38 @@
                 
                 const employees = await response.json();
                 const select = document.getElementById('employeeSelect');
-                const currentValue = select.value; 
-                
-                employees.forEach(emp => {
+                const currentValue = select.value;
+
+                // Rebuild options from scratch to avoid duplicates
+                select.innerHTML = '<option value="">-- Pasirinkti --</option>';
+
+                // Deduplicate by unique user id (fallback to employee id)
+                const unique = [];
+                const seen = new Set();
+                (employees || []).forEach(emp => {
+                    const key = (emp.user && emp.user.id) ? `u:${emp.user.id}` : `e:${emp.id}`;
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        unique.push(emp);
+                    }
+                });
+
+                // Sort employees by name for a consistent dropdown order
+                const sorted = unique.slice().sort((a, b) => {
+                    const an = (a.user?.name || '').toLocaleLowerCase('lt');
+                    const bn = (b.user?.name || '').toLocaleLowerCase('lt');
+                    return an.localeCompare(bn, 'lt');
+                });
+
+                sorted.forEach(emp => {
                     const option = document.createElement('option');
                     option.value = emp.id;
-                    option.textContent = `${emp.user.name} (${emp.position})`;
+                    option.textContent = `${emp.user?.name || 'Nežinomas'} (${emp.position || 'Darbuotojas'})`;
                     select.appendChild(option);
                 });
-                
-                
-                if (currentValue) {
+
+                // Restore previous selection if still present
+                if (currentValue && Array.from(select.options).some(o => o.value === currentValue)) {
                     select.value = currentValue;
                 }
             } catch (error) {
@@ -1243,7 +1264,15 @@
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
 
-                const employees = await response.json();
+                let employees = await response.json();
+                // Deduplicate by unique user id (fallback to employee id)
+                const seen = new Set();
+                employees = (employees || []).filter(emp => {
+                    const key = (emp.user && emp.user.id) ? `u:${emp.user.id}` : `e:${emp.id}`;
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
                 if (!employees || employees.length === 0) {
                     container.innerHTML = '<p>Nėra darbuotojų.</p>';
                     return;
@@ -1520,8 +1549,19 @@
                 // Išvalome dropdown ir iš naujo kuriame visas opcijas
                 filterSelect.innerHTML = '<option value="">Visi darbuotojai</option>';
                 
+                // Deduplicate by unique user id (fallback to employee id)
+                const unique = [];
+                const seen = new Set();
+                (employees || []).forEach(emp => {
+                    const key = (emp.user && emp.user.id) ? `u:${emp.user.id}` : `e:${emp.id}`;
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        unique.push(emp);
+                    }
+                });
+
                 // Pridedame darbuotojus rūšiuotus pagal vardą
-                const sortedEmployees = employees.sort((a, b) => a.user.name.localeCompare(b.user.name, 'lt'));
+                const sortedEmployees = unique.sort((a, b) => (a.user?.name || '').localeCompare((b.user?.name || ''), 'lt'));
                 
                 sortedEmployees.forEach(emp => {
                     const option = document.createElement('option');
