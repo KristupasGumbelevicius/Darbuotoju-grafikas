@@ -67,7 +67,6 @@ class ScheduleController extends Controller
 
     /**
      * Gauti visų darbuotojų mėnesio grafiką
-     * GET /api/schedules/monthly-all?year=2026&month=1
      */
     public function monthlyScheduleAll(Request $request)
     {
@@ -79,7 +78,7 @@ class ScheduleController extends Controller
         $year = $request->query('year', now()->year);
         $month = $request->query('month', now()->month);
 
-        // Get all schedules for the month
+        
         $schedules = Schedule::with('employee.user')
             ->whereYear('date', $year)
             ->whereMonth('date', $month)
@@ -110,7 +109,6 @@ class ScheduleController extends Controller
 
     /**
      * Gauti mano mėnesio grafiką (su validacija)
-     * GET /api/schedules/my-monthly?year=2026&month=1
      */
     public function myMonthlySchedule(Request $request)
     {
@@ -163,7 +161,7 @@ class ScheduleController extends Controller
             'created_by' => $request->user()->id,
         ]);
 
-        // Send email notification to employee
+        
         try {
             $employeeUser = $employee->user;
             if ($employeeUser && $employeeUser->email) {
@@ -172,7 +170,7 @@ class ScheduleController extends Controller
                 );
             }
         } catch (\Exception $e) {
-            // Log email error, but don't fail the schedule creation
+           
             \Log::error('Schedule notification email failed: ' . $e->getMessage());
         }
 
@@ -191,15 +189,13 @@ class ScheduleController extends Controller
     {
         $data = $request->validated();
 
-        // papildoma logika: jei atnaujina laikus, validacija „after:start_time“ gali būti nepilna,
-        // todėl paprastai darom mažą tikrinimą:
-        $start = $data['start_time'] ?? $schedule->getAttribute('start_time');
+                $start = $data['start_time'] ?? $schedule->getAttribute('start_time');
         $end = $data['end_time'] ?? $schedule->getAttribute('end_time');
         if ($end <= $start) {
             return response()->json(['error' => 'end_time must be after start_time'], 422);
         }
 
-        // Jei atnaujinamos datos ar laikai, validuoti pagal Lietuvos darbo kodeksą
+        
         if (isset($data['start_time']) || isset($data['end_time']) || isset($data['date'])) {
             $date = isset($data['date']) ? Carbon::createFromFormat('Y-m-d', $data['date']) : $schedule->date;
             
@@ -222,7 +218,7 @@ class ScheduleController extends Controller
 
         $schedule->update($data);
 
-        // Send email notification to employee about update
+        
         try {
             $employeeUser = $schedule->employee->user;
             if ($employeeUser && $employeeUser->email) {
@@ -239,7 +235,7 @@ class ScheduleController extends Controller
 
     public function destroy(Schedule $schedule)
     {
-        // Send email notification before deleting
+        
         try {
             $employeeUser = $schedule->employee->user;
             if ($employeeUser && $employeeUser->email) {
@@ -298,7 +294,7 @@ class ScheduleController extends Controller
         $totalCreated = 0;
 
         foreach ($allEmployees as $employeeIndex => $employee) {
-            // Nustatome pamainą pagal darbuotojo ID
+            // pamainą pagal darbuotojo ID
             $isDayShift = $employee->id % 2 === 1;
 
             // Nustatyti ciklo poziciją - tęstinis iš praeito mėnesio
@@ -344,7 +340,7 @@ class ScheduleController extends Controller
         $targetDate = Carbon::create($year, $month, 1);
         $previousDate = $targetDate->copy()->subDay();
 
-        // Tikriname, ar yra grafikas praeito mėnesio paskutinę dieną
+        // ar yra grafikas praeito mėnesio paskutinę dieną
         $lastSchedule = Schedule::where('employee_id', $employeeId)
             ->where('date', $previousDate->toDateString())
             ->first();
@@ -367,10 +363,10 @@ class ScheduleController extends Controller
                 $checkDate->subDay();
             }
 
-            // Grąžiname poziciją (0-3 intervale - dar dirba)
+            // gražiną poziciją (0-3 intervale - dar dirba)
             return $daysWorked - 1;
         } else {
-            // Nebuvo grafiko - reiškia poilsėjo. Raskime kiek dienų
+            // Nebuvo grafiko
             $daysRest = 1;
             $checkDate = $previousDate->copy()->subDay();
 

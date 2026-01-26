@@ -38,7 +38,7 @@ class ScheduleValidationService
     ): array {
         $errors = [];
 
-        // 1. Validuoti dieninio darbo valandų limitą
+        // Validuoti dieninio darbo valandų limitą
         $dailyHours = $this->calculateWorkingHours($startTime, $endTime);
         if ($dailyHours > self::MAX_DAILY_HOURS) {
             $errors[] = sprintf(
@@ -48,7 +48,7 @@ class ScheduleValidationService
             );
         }
 
-        // 2. Validuoti savaitinio darbo valandų limitą
+        //Validuoti savaitinio darbo valandų limitą
         $weeklyHours = $this->getWeeklyWorkingHours($employee, $date, $existingSchedule);
         if ($weeklyHours + $dailyHours > self::MAX_WEEKLY_HOURS) {
             $errors[] = sprintf(
@@ -58,7 +58,7 @@ class ScheduleValidationService
             );
         }
 
-        // 3. Validuoti mėnesinio darbo valandų limitą
+        //Validuoti mėnesinio darbo valandų limitą
         $monthlyHours = $this->getMonthlyWorkingHours($employee, $date, $existingSchedule);
         if ($monthlyHours + $dailyHours > self::MAX_MONTHLY_HOURS) {
             $errors[] = sprintf(
@@ -68,7 +68,7 @@ class ScheduleValidationService
             );
         }
 
-        // 4. Validuoti iš eilės dirbtas dienas
+        //Validuoti iš eilės dirbtas dienas
         $consecutiveDays = $this->getConsecutiveWorkingDays($employee, $date);
         if ($consecutiveDays >= self::MAX_CONSECUTIVE_DAYS) {
             $errors[] = sprintf(
@@ -78,7 +78,7 @@ class ScheduleValidationService
             );
         }
 
-        // 5. Validuoti poilsio dienas savaitėje
+        // Validuoti poilsio dienas savaitėje
         $restDays = $this->getRestDaysInWeek($employee, $date);
         if ($restDays < self::MIN_REST_DAYS_PER_WEEK) {
             $errors[] = sprintf(
@@ -87,16 +87,13 @@ class ScheduleValidationService
                 $restDays
             );
         }
-        // 6. Validuoti 4+4 ciklą (4 darbo dienos + 4 išeiginės)
+        //Validuoti 4+4 ciklą (4 darbo dienos + 4 išeiginės)
         $cycle44Validation = $this->validate4Plus4Cycle($employee, $date);
         if (!$cycle44Validation['valid']) {
             $errors = array_merge($errors, $cycle44Validation['errors']);
         }
 
-        // Note: We removed the "at least one employee works per day" validation
-        // because it's too restrictive when manually adding individual schedules.
-        // Managers can add schedules one by one without this constraint.
-
+        
         return [
             'valid' => empty($errors),
             'errors' => $errors,
@@ -110,12 +107,12 @@ class ScheduleValidationService
         ];
     }
 
-    /**
-     * Validuoti 4+4 ciklą: jei dirbo 4 iš eilės dienas, turi turėti 4 išeiginės
-     */
+    
+     //Validuoti 4+4 ciklą: jei dirbo 4 iš eilės dienas, turi turėti 4 išeiginės
+     
     private function validate4Plus4Cycle(Employee $employee, Carbon $targetDate): array
     {
-        // Čekuojame iš eilės dirbtus dienas PRIEŠ šią dieną
+        // žiūri iš eilės dirbtas dienas prieš šią dieną
         $consecutiveWorkDays = 0;
         $currentDate = $targetDate->copy()->subDay();
 
@@ -132,7 +129,7 @@ class ScheduleValidationService
 
         // Jei jau dirbo 4 iš eilės, turi turėti 4 poilsio dienas
         if ($consecutiveWorkDays >= 4) {
-            // Tikriname kiek poilsio dienų po paskutinės darbo dienos
+            // Tikrina kiek poilsio dienų po paskutinės darbo dienos
             $lastWorkDate = $targetDate->copy()->subDays($consecutiveWorkDays + 1);
             $consecutiveRestDays = 0;
             $checkDate = $lastWorkDate->copy()->addDay();
@@ -144,7 +141,7 @@ class ScheduleValidationService
                     $consecutiveRestDays++;
                     $checkDate->addDay();
                 } else {
-                    $consecutiveRestDays = 0; // Sugrįžta į nulį jei sutinkame darbo dieną
+                    $consecutiveRestDays = 0; // Sugrįžta į nulį jei sutinka darbo dieną
                     $checkDate->addDay();
                 }
             }
@@ -167,12 +164,12 @@ class ScheduleValidationService
         return ['valid' => true, 'errors' => []];
     }
 
-    /**
-     * Skaičiuoti darbo valandas tarp dviejų laikų
-     */
+    
+     // Skaičiuoti darbo valandas 
+     
     private function calculateWorkingHours(string $startTime, string $endTime): float
     {
-        // Parsime laiką - gali būti H:i arba H:i:s
+        // laikas - gali būti H:i arba H:i:s
         $format = strlen($startTime) > 5 ? 'H:i:s' : 'H:i';
         $start = Carbon::createFromFormat($format, $startTime);
         $end = Carbon::createFromFormat($format, $endTime);
@@ -185,9 +182,9 @@ class ScheduleValidationService
         return $start->diffInMinutes($end) / 60;
     }
 
-    /**
-     * Gauti savaitės darbo valandas
-     */
+    
+     // Gauti savaitės darbo valandas
+     
     private function getWeeklyWorkingHours(Employee $employee, Carbon $date, ?Schedule $excluding = null): float
     {
         $weekStart = $date->copy()->startOfWeek();
@@ -207,9 +204,9 @@ class ScheduleValidationService
         });
     }
 
-    /**
-     * Gauti mėnesio darbo valandas
-     */
+    
+     // Gauti mėnesio darbo valandas
+     
     private function getMonthlyWorkingHours(Employee $employee, Carbon $date, ?Schedule $excluding = null): float
     {
         $monthStart = $date->copy()->startOfMonth();
@@ -229,9 +226,9 @@ class ScheduleValidationService
         });
     }
 
-    /**
-     * Gauti iš eilės dirbtas dienas
-     */
+    
+     // Gauti iš eilės dirbtas dienas
+     
     private function getConsecutiveWorkingDays(Employee $employee, Carbon $targetDate): int
     {
         $consecutiveDays = 0;
@@ -252,9 +249,9 @@ class ScheduleValidationService
         return $consecutiveDays;
     }
 
-    /**
-     * Gauti poilsio dienas savaitėje
-     */
+    
+     // Gauti poilsio dienas savaitėje
+     
     private function getRestDaysInWeek(Employee $employee, Carbon $date): int
     {
         $weekStart = $date->copy()->startOfWeek();
@@ -268,9 +265,9 @@ class ScheduleValidationService
         return 7 - $workingDays;
     }
 
-    /**
-     * Gauti mėnesio grafiką darbuotojui
-     */
+    
+     // Gauti mėnesio grafiką darbuotojui
+     
     public function getMonthlySchedule(Employee $employee, int $year, int $month): array
     {
         $date = Carbon::createFromDate($year, $month, 1);
@@ -281,7 +278,7 @@ class ScheduleValidationService
             ->whereBetween('date', [$monthStart, $monthEnd])
             ->get();
 
-        // Group by date string, not date object
+        
         $scheduledByDate = [];
         foreach ($schedules as $schedule) {
             $dateStr = $schedule->date instanceof Carbon ? $schedule->date->toDateString() : $schedule->date;
@@ -366,9 +363,9 @@ class ScheduleValidationService
         return $months[$month] ?? 'Nežinomas mėnuo';
     }
 
-    /**
-     * Gauti savaitės dienos pavadinimą (Carbon dayOfWeek 0-6, 0 = Monday)
-     */
+    
+     // Gauti savaitės dienos pavadinimą
+     
     private function getDayName(int $dayOfWeek): string
     {
         $days = [
@@ -383,9 +380,9 @@ class ScheduleValidationService
         return $days[$dayOfWeek] ?? 'Nežinoma diena';
     }
 
-    /**
-     * Gauti visų darbuotojų mėnesio grafiką
-     */
+    
+      //Gauti visų darbuotojų mėnesio grafiką
+     
     public function getMonthlyScheduleForAllEmployees(int $year, int $month): array
     {
         $employees = Employee::with('user')
@@ -396,18 +393,17 @@ class ScheduleValidationService
         })->toArray();
     }
 
-    /**
-     * Patikrinti, ar šią dieną bent vienas darbuotojas dirba
-     * (negali būti, kad visi ilsisi ir negreka)
-     */
+    
+     //Patikrina, ar šią dieną bent vienas darbuotojas dirba
+     
     public function hasAnyoneWorkingOnDate(Carbon $date): bool
     {
         return Schedule::where('date', $date)->exists();
     }
 
-    /**
-     * Patikrinti, ar šią dieną dirba bent vienas iš jų (išskyrus vienu kuris buvo ką tik pridėtas)
-     */
+    
+     // Patikrinti, ar šią dieną dirba bent vienas iš jų (išskyrus vienu kuris buvo ką tik pridėtas)
+     
     public function validateAtLeastOneWorksOnDate(
         Carbon $date,
         ?Schedule $existingSchedule = null

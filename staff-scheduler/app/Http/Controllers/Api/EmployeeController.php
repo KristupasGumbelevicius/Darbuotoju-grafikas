@@ -63,7 +63,7 @@ class EmployeeController extends Controller
 
     public function destroy(Employee $employee)
     {
-        // kadangi employees.user_id turi cascadeOnDelete, užteks trinti userį
+        
         $employee->user()->delete();
         return response()->json(null, 204);
     }

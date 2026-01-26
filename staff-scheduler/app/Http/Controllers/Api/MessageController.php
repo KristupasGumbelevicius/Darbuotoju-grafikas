@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 class MessageController extends Controller
 {
     /**
-     * Gauti visas žinutes tarp current user ir recipient
+     * Gauti visas žinutes tarp current user
      */
     public function getMessages(string $recipientId)
     {
@@ -37,9 +37,9 @@ class MessageController extends Controller
         return response()->json($messages);
     }
 
-    /**
-     * Gauti neperskaitytų žinučių skaičių
-     */
+    
+     //Gauti neperskaitytų žinučių skaičių
+     
     public function getUnreadCount()
     {
         $count = Message::where('recipient_id', auth()->id())
@@ -49,9 +49,9 @@ class MessageController extends Controller
         return response()->json(['unread_count' => $count]);
     }
 
-    /**
-     * Gauti galimų adresatų sąrašą (visi vartotojai išskyrus save)
-     */
+    
+     // Gauti galimų adresatų sąrašą (visi vartotojai išskyrus save)
+     
     public function getRecipients()
     {
         $userId = auth()->id();
@@ -63,9 +63,9 @@ class MessageController extends Controller
         return response()->json($users);
     }
 
-    /**
-     * Gauti visas konversacijas
-     */
+    
+     //Gauti visas konversacijas
+     
     public function getConversations()
     {
         $userId = auth()->id();
@@ -101,9 +101,9 @@ class MessageController extends Controller
         return response()->json($conversations);
     }
 
-    /**
-     * Siųsti žinutę
-     */
+    
+     // Siųsti žinutę
+     
     public function sendMessage(Request $request)
     {
         $validated = $request->validate([

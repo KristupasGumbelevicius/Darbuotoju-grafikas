@@ -1,0 +1,198 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ScheduleStoreRequest;
+use App\Http\Requests\ScheduleUpdateRequest;
+use App\Models\Schedule;
+use App\Models\Employee;
+use App\Services\ScheduleValidationService;
+use Illuminate\Http\Request;
+use Carbon\Carbon;
+
+class ScheduleController extends Controller
+{
+    protected $validationService;
+
+    public function __construct(ScheduleValidationService $validationService)
+    {
+        $this->validationService = $validationService;
+    }
+
+    // Admin/Manager: visi grafikai
+    public function index()
+    {
+        return Schedule::with(['employee.user:id,name,email,role','creator:id,name'])
+            ->orderBy('date')
+            ->get();
+    }
+
+    // Employee: tik savo grafikas
+    public function mySchedule(Request $request)
+    {
+        $user = $request->user();
+
+        if (!$user->employee) {
+            return response()->json(['error' => 'Employee profile not found'], 404);
+        }
+
+        return Schedule::with(['creator:id,name'])
+            ->where('employee_id', $user->employee->id)
+            ->orderBy('date')
+            ->get();
+    }
+
+    /**
+     * Gauti darbuotojo mėnesio grafiką (su validacija pagal Lietuvos įstatymus)
+     * GET /api/schedules/monthly/{employeeId}?year=2026&month=1
+     */
+    public function monthlySchedule(Request $request, $employeeId)
+    {
+        $request->validate([
+            'year' => 'nullable|integer|min:2000|max:2100',
+            'month' => 'nullable|integer|min:1|max:12',
+        ]);
+
+        $employee = Employee::findOrFail($employeeId);
+        $year = $request->query('year', now()->year);
+        $month = $request->query('month', now()->month);
+
+        $monthlyData = $this->validationService->getMonthlySchedule($employee, $year, $month);
+
+        return response()->json($monthlyData);
+    }
+
+    /**
+     * Gauti visų darbuotojų mėnesio grafiką
+     * GET /api/schedules/monthly-all?year=2026&month=1
+     */
+    public function monthlyScheduleAll(Request $request)
+    {
+        $request->validate([
+            'year' => 'nullable|integer|min:2000|max:2100',
+            'month' => 'nullable|integer|min:1|max:12',
+        ]);
+
+        $year = $request->query('year', now()->year);
+        $month = $request->query('month', now()->month);
+
+        $allSchedules = $this->validationService->getMonthlyScheduleForAllEmployees($year, $month);
+
+        return response()->json([
+            'month' => Carbon::createFromDate($year, $month, 1)->format('Y-m'),
+            'schedules' => $allSchedules,
+        ]);
+    }
+
+    /**
+     * Gauti mano mėnesio grafiką (su validacija)
+     * GET /api/schedules/my-monthly?year=2026&month=1
+     */
+    public function myMonthlySchedule(Request $request)
+    {
+        $user = $request->user();
+
+        if (!$user->employee) {
+            return response()->json(['error' => 'Employee profile not found'], 404);
+        }
+
+        $request->validate([
+            'year' => 'nullable|integer|min:2000|max:2100',
+            'month' => 'nullable|integer|min:1|max:12',
+        ]);
+
+        $year = $request->query('year', now()->year);
+        $month = $request->query('month', now()->month);
+
+        $monthlyData = $this->validationService->getMonthlySchedule($user->employee, $year, $month);
+
+        return response()->json($monthlyData);
+    }
+
+    public function store(ScheduleStoreRequest $request)
+    {
+        $data = $request->validated();
+        $employee = Employee::findOrFail($data['employee_id']);
+        $date = Carbon::createFromFormat('Y-m-d', $data['date']);
+
+        // Validuoti pagal Lietuvos darbo kodeksą
+        $validation = $this->validationService->validateScheduleEntry(
+            $employee,
+            $date,
+            $data['start_time'],
+            $data['end_time']
+        );
+
+        if (!$validation['valid']) {
+            return response()->json([
+                'message' => 'Grafikas neatitinka Lietuvos darbo įstatymų',
+                'errors' => $validation['errors'],
+                'stats' => $validation['stats'],
+            ], 422);
+        }
+
+        $schedule = Schedule::create([
+            'employee_id' => $data['employee_id'],
+            'date' => $data['date'],
+            'start_time' => $data['start_time'],
+            'end_time' => $data['end_time'],
+            'created_by' => $request->user()->id,
+        ]);
+
+        return response()->json(
+            $schedule->load(['employee.user:id,name,email,role','creator:id,name']),
+            201
+        );
+    }
+
+    public function show(Schedule $schedule)
+    {
+        return $schedule->load(['employee.user:id,name,email,role','creator:id,name']);
+    }
+
+    public function update(ScheduleUpdateRequest $request, Schedule $schedule)
+    {
+        $data = $request->validated();
+
+        // papildoma logika: jei atnaujina laikus, validacija „after:start_time“ gali būti nepilna,
+        // todėl paprastai darom mažą tikrinimą:
+        $start = $data['start_time'] ?? $schedule->start_time;
+        $end = $data['end_time'] ?? $schedule->end_time;
+        if ($end <= $start) {
+            return response()->json(['error' => 'end_time must be after start_time'], 422);
+        }
+
+        // Jei atnaujinamos datos ar laikai, validuoti pagal Lietuvos darbo kodeksą
+        if (isset($data['start_time']) || isset($data['end_time']) || isset($data['date'])) {
+            $date = isset($data['date']) ? Carbon::createFromFormat('Y-m-d', $data['date']) : $schedule->date;
+            
+            $validation = $this->validationService->validateScheduleEntry(
+                $schedule->employee,
+                $date,
+                $start,
+                $end,
+                $schedule
+            );
+
+            if (!$validation['valid']) {
+                return response()->json([
+                    'message' => 'Grafikas neatitinka Lietuvos darbo įstatymų',
+                    'errors' => $validation['errors'],
+                    'stats' => $validation['stats'],
+                ], 422);
+            }
+        }
+
+        $schedule->update($data);
+
+        return $schedule->load(['employee.user:id,name,email,role','creator:id,name']);
+    }
+
+    public function destroy(Schedule $schedule)
+    {
+        $schedule->delete();
+        return response()->json(null, 204);
+    }
+}
+

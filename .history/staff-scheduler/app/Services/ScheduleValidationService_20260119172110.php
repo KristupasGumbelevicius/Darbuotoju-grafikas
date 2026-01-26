@@ -1,0 +1,311 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Schedule;
+use App\Models\Employee;
+use Carbon\Carbon;
+
+/**
+ * Darbo grafiko validavimas pagal Lietuvos darbo kodeksą
+ * 
+ * Lietuvos darbo įstatymai numato:
+ * - Maksimalus darbo laikas: 40 valandų per savaitę
+ * - Maksimalus darbo laikas: 160 valandų per mėnesį (vidutiniškai)
+ * - Nuovargi pabaigos laikas: ne daugiau kaip 8-10 valandų (su pertraukomis)
+ * - Bendra nepertraukiama darbo trukmė: ne daugiau kaip 12 valandų
+ */
+class ScheduleValidationService
+{
+    private const MAX_DAILY_HOURS = 12;              // Maksimalus darbo laikas per dieną (su pertraukomis)
+    private const MAX_WEEKLY_HOURS = 40;             // Maksimalus darbo laikas per savaitę
+    private const MAX_MONTHLY_HOURS = 160;           // Maksimalus darbo laikas per mėnesį
+    private const MAX_CONSECUTIVE_DAYS = 6;          // Maksimalus iš eilės dirbti dienų
+    private const MIN_REST_DAYS_PER_WEEK = 1;        // Minimalus poilsio dienų skaičius per savaitę
+
+    /**
+     * Validuoti naujo grafiko elementą
+     */
+    public function validateScheduleEntry(
+        Employee $employee,
+        Carbon $date,
+        string $startTime,
+        string $endTime,
+        ?Schedule $existingSchedule = null
+    ): array {
+        $errors = [];
+
+        // 1. Validuoti dieninio darbo valandų limitą
+        $dailyHours = $this->calculateWorkingHours($startTime, $endTime);
+        if ($dailyHours > self::MAX_DAILY_HOURS) {
+            $errors[] = sprintf(
+                'Vienos dienos darbo laikas negali viršyti %d valandų. Jūs nurodėte %.1f valandas.',
+                self::MAX_DAILY_HOURS,
+                $dailyHours
+            );
+        }
+
+        // 2. Validuoti savaitinio darbo valandų limitą
+        $weeklyHours = $this->getWeeklyWorkingHours($employee, $date, $existingSchedule);
+        if ($weeklyHours + $dailyHours > self::MAX_WEEKLY_HOURS) {
+            $errors[] = sprintf(
+                'Savaitės darbo laikas negali viršyti %d valandų. Šią savaitę jau suplanuota %.1f valandos.',
+                self::MAX_WEEKLY_HOURS,
+                $weeklyHours
+            );
+        }
+
+        // 3. Validuoti mėnesinio darbo valandų limitą
+        $monthlyHours = $this->getMonthlyWorkingHours($employee, $date, $existingSchedule);
+        if ($monthlyHours + $dailyHours > self::MAX_MONTHLY_HOURS) {
+            $errors[] = sprintf(
+                'Mėnesio darbo laikas negali viršyti %d valandų. Šį mėnesį jau suplanuota %.1f valandos.',
+                self::MAX_MONTHLY_HOURS,
+                $monthlyHours
+            );
+        }
+
+        // 4. Validuoti iš eilės dirbtas dienas
+        $consecutiveDays = $this->getConsecutiveWorkingDays($employee, $date);
+        if ($consecutiveDays >= self::MAX_CONSECUTIVE_DAYS) {
+            $errors[] = sprintf(
+                'Darbuotojas negali dirbti daugiau kaip %d iš eilės dienas. Šiuo metu suplanuota %d iš eilės dirbtos dienos.',
+                self::MAX_CONSECUTIVE_DAYS,
+                $consecutiveDays
+            );
+        }
+
+        // 5. Validuoti poilsio dienas savaitėje
+        $restDays = $this->getRestDaysInWeek($employee, $date);
+        if ($restDays < self::MIN_REST_DAYS_PER_WEEK) {
+            $errors[] = sprintf(
+                'Darbuotojas turi turėti bent %d poilsio dieną per savaitę. Šią savaitę liko tik %d.',
+                self::MIN_REST_DAYS_PER_WEEK,
+                $restDays
+            );
+        }
+
+        return [
+            'valid' => empty($errors),
+            'errors' => $errors,
+            'stats' => [
+                'daily_hours' => $dailyHours,
+                'weekly_hours' => $weeklyHours,
+                'monthly_hours' => $monthlyHours,
+                'consecutive_days' => $consecutiveDays,
+                'rest_days' => $restDays,
+            ]
+        ];
+    }
+
+    /**
+     * Skaičiuoti darbo valandas tarp dviejų laikų
+     */
+    private function calculateWorkingHours(string $startTime, string $endTime): float
+    {
+        $start = Carbon::createFromFormat('H:i', $startTime);
+        $end = Carbon::createFromFormat('H:i', $endTime);
+
+        // Jei pabaiga yra kitą dieną (pvz., 22:00 - 06:00)
+        if ($end->lessThanOrEqualTo($start)) {
+            $end->addDay();
+        }
+
+        return $start->diffInMinutes($end) / 60;
+    }
+
+    /**
+     * Gauti savaitės darbo valandas
+     */
+    private function getWeeklyWorkingHours(Employee $employee, Carbon $date, ?Schedule $excluding = null): float
+    {
+        $weekStart = $date->copy()->startOfWeek();
+        $weekEnd = $date->copy()->endOfWeek();
+
+        $query = Schedule::where('employee_id', $employee->id)
+            ->whereBetween('date', [$weekStart, $weekEnd]);
+
+        if ($excluding) {
+            $query->where('id', '!=', $excluding->id);
+        }
+
+        $schedules = $query->get();
+
+        return $schedules->sum(function ($schedule) {
+            return $this->calculateWorkingHours($schedule->start_time, $schedule->end_time);
+        });
+    }
+
+    /**
+     * Gauti mėnesio darbo valandas
+     */
+    private function getMonthlyWorkingHours(Employee $employee, Carbon $date, ?Schedule $excluding = null): float
+    {
+        $monthStart = $date->copy()->startOfMonth();
+        $monthEnd = $date->copy()->endOfMonth();
+
+        $query = Schedule::where('employee_id', $employee->id)
+            ->whereBetween('date', [$monthStart, $monthEnd]);
+
+        if ($excluding) {
+            $query->where('id', '!=', $excluding->id);
+        }
+
+        $schedules = $query->get();
+
+        return $schedules->sum(function ($schedule) {
+            return $this->calculateWorkingHours($schedule->start_time, $schedule->end_time);
+        });
+    }
+
+    /**
+     * Gauti iš eilės dirbtas dienas
+     */
+    private function getConsecutiveWorkingDays(Employee $employee, Carbon $targetDate): int
+    {
+        $consecutiveDays = 0;
+        $currentDate = $targetDate->copy();
+
+        // Tikrinti atgal nuo tikslinės dienos
+        while ($currentDate->greaterThanOrEqualTo($targetDate->copy()->subDays(10))) {
+            if (Schedule::where('employee_id', $employee->id)
+                ->where('date', $currentDate)
+                ->exists()) {
+                $consecutiveDays++;
+                $currentDate->subDay();
+            } else {
+                break;
+            }
+        }
+
+        return $consecutiveDays;
+    }
+
+    /**
+     * Gauti poilsio dienas savaitėje
+     */
+    private function getRestDaysInWeek(Employee $employee, Carbon $date): int
+    {
+        $weekStart = $date->copy()->startOfWeek();
+        $weekEnd = $date->copy()->endOfWeek();
+
+        $workingDays = Schedule::where('employee_id', $employee->id)
+            ->whereBetween('date', [$weekStart, $weekEnd])
+            ->selectRaw('DISTINCT DATE(date) as date')
+            ->count();
+
+        return 7 - $workingDays;
+    }
+
+    /**
+     * Gauti mėnesio grafiką darbuotojui
+     */
+    public function getMonthlySchedule(Employee $employee, int $year, int $month): array
+    {
+        $date = Carbon::createFromDate($year, $month, 1);
+        $monthStart = $date->copy()->startOfMonth();
+        $monthEnd = $date->copy()->endOfMonth();
+
+        $schedules = Schedule::where('employee_id', $employee->id)
+            ->whereBetween('date', [$monthStart, $monthEnd])
+            ->get();
+
+        // Group by date string, not date object
+        $scheduledByDate = [];
+        foreach ($schedules as $schedule) {
+            $dateStr = $schedule->date instanceof Carbon ? $schedule->date->toDateString() : $schedule->date;
+            if (!isset($scheduledByDate[$dateStr])) {
+                $scheduledByDate[$dateStr] = [];
+            }
+            $scheduledByDate[$dateStr][] = $schedule;
+        }
+
+        $monthlyData = [];
+        $totalHours = 0;
+        $totalDays = 0;
+
+        $current = $monthStart->copy();
+        while ($current->lessThanOrEqualTo($monthEnd)) {
+            $dateStr = $current->toDateString();
+            $dayData = [
+                'date' => $dateStr,
+                'day_name' => $current->locale('lt_LT')->dayName,
+                'schedules' => [],
+                'hours' => 0,
+                'is_working_day' => false,
+            ];
+
+            if (isset($scheduledByDate[$dateStr])) {
+                $dayData['is_working_day'] = true;
+                $totalDays++;
+
+                foreach ($scheduledByDate[$dateStr] as $schedule) {
+                    $hours = $this->calculateWorkingHours($schedule->start_time, $schedule->end_time);
+                    $dayData['hours'] += $hours;
+                    $totalHours += $hours;
+
+                    $dayData['schedules'][] = [
+                        'id' => $schedule->id,
+                        'start_time' => $schedule->start_time,
+                        'end_time' => $schedule->end_time,
+                        'hours' => $hours,
+                    ];
+                }
+            }
+
+            $monthlyData[] = $dayData;
+            $current->addDay();
+        }
+
+        return [
+            'employee_id' => $employee->id,
+            'employee_name' => $employee->user->name,
+            'month' => $date->format('Y-m'),
+            'month_name' => $this->getMonthName($month),
+            'schedule' => $monthlyData,
+            'summary' => [
+                'total_hours' => $totalHours,
+                'working_days' => $totalDays,
+                'rest_days' => $monthEnd->day - $totalDays,
+                'average_daily_hours' => $totalDays > 0 ? round($totalHours / $totalDays, 2) : 0,
+                'compliant' => $totalHours <= self::MAX_MONTHLY_HOURS,
+            ]
+        ];
+    }
+
+    /**
+     * Gauti mėnesio pavadinimą
+     */
+    private function getMonthName(int $month): string
+    {
+        $months = [
+            1 => 'Sausis',
+            2 => 'Vasaris',
+            3 => 'Kovas',
+            4 => 'Balandis',
+            5 => 'Gegužė',
+            6 => 'Birželis',
+            7 => 'Liepa',
+            8 => 'Rugpjūtis',
+            9 => 'Rugsėjis',
+            10 => 'Spalis',
+            11 => 'Lapkritis',
+            12 => 'Gruodis',
+        ];
+        return $months[$month] ?? 'Nežinomas mėnuo';
+    }
+    }
+
+    /**
+     * Gauti visų darbuotojų mėnesio grafiką
+     */
+    public function getMonthlyScheduleForAllEmployees(int $year, int $month): array
+    {
+        $employees = Employee::with('user')
+            ->get();
+
+        return $employees->map(function ($employee) use ($year, $month) {
+            return $this->getMonthlySchedule($employee, $year, $month);
+        })->toArray();
+    }
+}

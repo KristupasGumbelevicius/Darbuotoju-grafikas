@@ -63,18 +63,18 @@ class ScheduleSeeder extends Seeder
         }
 
         // Priskiriame skirtingas pamainas skirtingiems darbuotojams
-        // su OFFSET'intais grafikais - tad ne visi turi poilsį tą pačią dieną
+       
         foreach ($employeeUsers as $employeeIndex => $employee) {
             // Nustatome pamainą pagal darbuotojo indeksą
             // Lyginiai gauna dienines, nelyginiai - naktines
             $isDayShift = $employeeIndex % 2 === 0;
             
-            // Offset grafiką: tęstinis (slenkantis) iš praeito mėnesio
-            // Nustatome ciklo poziciją pagal paskutinę praeito mėnesio dieną
+            
+            // Nustato ciklo poziciją pagal paskutinę praeito mėnesio dieną
             $cyclePosition = $this->getCyclePositionForEmployee($employee->id, $year, $month);
             
             for ($day = 1; $day <= 31; $day++) {
-                // Dabarinis ciklo pozicija: tęsiame nuo praeito mėnesio
+                // Dabarinis ciklo pozicija: tęsia nuo praeito mėnesio
                 $adjustedDay = ($cyclePosition + $day - 1) % 8; // 8 dienų ciklas (4 dirba, 4 poilsis)
                 
                 // Pirmos 4 dienos (0-3) - darbas, sekančios 4 (4-7) - poilsis
@@ -82,8 +82,7 @@ class ScheduleSeeder extends Seeder
                 
                 $date = Carbon::create($year, $month, $day);
                 
-                // Sukuriame records VISIEMS dienoms - darbo ir poilsio
-                if ($isWorking) {
+                                if ($isWorking) {
                     // Darbo diena - pasirenkame pamainą
                     $shift = $isDayShift ? $shifts[0] : $shifts[1];
                     
@@ -95,7 +94,7 @@ class ScheduleSeeder extends Seeder
                         'created_by' => $admin->id,
                     ]);
                 } else {
-                    // Poilsio diena - sukuriame record su NULL times
+                    
                     Schedule::create([
                         'employee_id' => $employee->id,
                         'date' => $date->toDateString(),
@@ -110,10 +109,9 @@ class ScheduleSeeder extends Seeder
         $this->command->info('✅ Sukurti staigrami grafikų su offset šablonu - negreka niekada neturi sutapti!');
     }
 
-    /**
-     * Nustatyti ciklo poziciją darbuotojui pagal paskutinę praeito mėnesio dieną
-     * Grąžina poziciją 0-7 (0-3 dirba, 4-7 poilsis)
-     */
+    
+     // Nustatyti ciklo poziciją darbuotojui pagal paskutinę praeito mėnesio dieną
+    
     private function getCyclePositionForEmployee($employeeId, $year, $month)
     {
         // Jei yra praeito mėnesio grafikas, raskite ciklo poziciją
@@ -136,7 +134,7 @@ class ScheduleSeeder extends Seeder
         $targetDate = Carbon::create($year, $month, 1);
         $previousDate = $targetDate->copy()->subDay();
         
-        // Tikriname, ar yra grafikas praeito mėnesio paskutinę dieną
+        // Tikrina, ar yra grafikas praeito mėnesio paskutinę dieną
         $lastSchedule = Schedule::where('employee_id', $employeeId)
             ->where('date', $previousDate->toDateString())
             ->first();
@@ -161,7 +159,7 @@ class ScheduleSeeder extends Seeder
             
             return $daysWorked - 1;
         } else {
-            // Nėra grafiko - reiškia buvo poilsis. Raskime kiek poilsėjo
+            // Nėra grafiko - reiškia buvo poilsis. Rada kiek pailsėjo
             $daysRest = 1;
             $checkDate = $previousDate->copy()->subDay();
             

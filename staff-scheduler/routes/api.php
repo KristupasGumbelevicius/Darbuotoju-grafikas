@@ -7,14 +7,14 @@ use App\Http\Controllers\Api\ScheduleController;
 use App\Http\Controllers\Api\MessageController;
 use App\Models\User;
 
-Route::post('/register', [AuthController::class, 'register']); // jei nori - palik tik admin seeding ir išjunk registraciją
+Route::post('/register', [AuthController::class, 'register']); 
 Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Employees: tik admin
+
     Route::middleware('role:admin')->group(function () {
         Route::apiResource('employees', EmployeeController::class);
     });
@@ -37,7 +37,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/schedules/{schedule}', [ScheduleController::class, 'update']);
     });
 
-    // delete: tik admin
+    // delete:
     Route::middleware('role:admin')->delete('/schedules/{schedule}', [ScheduleController::class, 'destroy']);
 
     // Messages
