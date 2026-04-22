@@ -88,7 +88,7 @@ class ScheduleController extends Controller
         // Group by date for easier display
         $groupedByDate = [];
         foreach ($schedules as $schedule) {
-            $rawDate = $schedule->getAttribute('date');
+            $rawDate = $schedule->date;
             $dateStr = is_string($rawDate) ? $rawDate : Carbon::parse($rawDate)->format('Y-m-d');
             if (!isset($groupedByDate[$dateStr])) {
                 $groupedByDate[$dateStr] = [];

@@ -199,7 +199,7 @@ class ScheduleValidationService
 
         $schedules = $query->get();
 
-        return $schedules->sum(function ($schedule) {
+        return $schedules->sum(function (Schedule $schedule) {
             return $this->calculateWorkingHours($schedule->start_time, $schedule->end_time);
         });
     }
@@ -221,7 +221,7 @@ class ScheduleValidationService
 
         $schedules = $query->get();
 
-        return $schedules->sum(function ($schedule) {
+        return $schedules->sum(function (Schedule $schedule) {
             return $this->calculateWorkingHours($schedule->start_time, $schedule->end_time);
         });
     }
@@ -388,7 +388,7 @@ class ScheduleValidationService
         $employees = Employee::with('user')
             ->get();
 
-        return $employees->map(function ($employee) use ($year, $month) {
+        return $employees->map(function (Employee $employee) use ($year, $month) {
             return $this->getMonthlySchedule($employee, $year, $month);
         })->toArray();
     }
