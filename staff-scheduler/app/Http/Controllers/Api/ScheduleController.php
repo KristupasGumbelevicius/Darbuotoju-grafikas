@@ -456,5 +456,34 @@ class ScheduleController extends Controller
             'month' => $month,
         ]);
     }
+
+    /**
+     * Išvalyti visus grafikus konkrečiam mėnesiui
+     * DELETE /api/schedules/clear-monthly?year=2026&month=1
+     */
+    public function clearMonthlySchedules(Request $request)
+    {
+        $request->validate([
+            'year' => 'required|integer|min:2020|max:2030',
+            'month' => 'required|integer|min:1|max:12',
+        ]);
+
+        $year = $request->year;
+        $month = $request->month;
+
+        // Sukurti datos ribas mėnesiui
+        $startDate = Carbon::create($year, $month, 1)->startOfMonth();
+        $endDate = Carbon::create($year, $month, 1)->endOfMonth();
+
+        // Ištrinti visus grafikus šiam mėnesiui
+        $deletedCount = Schedule::whereBetween('date', [$startDate, $endDate])->delete();
+
+        return response()->json([
+            'message' => "Išvalyti $deletedCount grafikų įrašai už $year-$month mėnesį",
+            'deleted_count' => $deletedCount,
+            'year' => $year,
+            'month' => $month,
+        ]);
+    }
 }
 

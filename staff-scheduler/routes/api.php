@@ -13,6 +13,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::put('/profile', [AuthController::class, 'updateProfile']);
 
 
     Route::middleware('role:admin')->group(function () {
@@ -35,6 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/schedules/generate-monthly', [ScheduleController::class, 'generateMonthlySchedule']); // generuoti konkrečiam
         Route::get('/schedules/{schedule}', [ScheduleController::class, 'show']);
         Route::put('/schedules/{schedule}', [ScheduleController::class, 'update']);
+        Route::delete('/schedules/clear-monthly', [ScheduleController::class, 'clearMonthlySchedules']); // išvalyti mėnesio grafikus
     });
 
     // delete:

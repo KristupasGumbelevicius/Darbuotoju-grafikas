@@ -576,8 +576,9 @@
                     <h3>Darbuotojų Valdymas</h3>
 
                     <div id="employeeCreateSection" style="display: none; margin-bottom: 20px;">
-                        <h4 style="margin: 10px 0;">Pridėti naują darbuotoją</h4>
-                        <form id="employeeCreateForm" onsubmit="createEmployee(event)" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <h4 id="employeeFormTitle" style="margin: 10px 0;">Pridėti naują darbuotoją</h4>
+                        <form id="employeeCreateForm" onsubmit="saveEmployee(event)" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <input type="hidden" id="empId">
                             <input type="text" id="empName" placeholder="Vardas" required>
                             <input type="email" id="empEmail" placeholder="El. paštas" required>
                             <input type="password" id="empPassword" placeholder="Laikinas slaptažodis" required>
@@ -589,8 +590,8 @@
                             <input type="text" id="empPosition" placeholder="Pareigos">
                             <input type="text" id="empDepartment" placeholder="Skyrius">
                             <div style="grid-column: 1 / -1; display: flex; gap: 10px;">
-                                <button class="btn" type="submit" style="width: auto;">Pridėti</button>
-                                <button class="btn btn-danger" type="reset" style="width: auto;">Išvalyti</button>
+                                <button class="btn" type="submit" id="employeeSubmitBtn" style="width: auto;">Pridėti</button>
+                                <button class="btn btn-danger" type="reset" style="width: auto;" onclick="cancelEmployeeEdit()">Atšaukti</button>
                             </div>
                         </form>
                         <div id="employeeCreateMessage" style="margin-top: 10px;"></div>
@@ -598,6 +599,7 @@
 
                     <div>
                         <h4 style="margin: 10px 0;">Darbuotojų sąrašas</h4>
+                        <button class="btn" style="margin-bottom: 10px; width: auto;" onclick="showEmployeeForm()">Pridėti naują darbuotoją</button>
                         <div id="employeesList"></div>
                     </div>
                 </div>
@@ -726,8 +728,8 @@
                 document.getElementById('allSchedulesTab').style.display = 'block';
                 document.getElementById('allSchedulesTab').classList.add('active');
                 
-                // Hide "Mėnesio Grafikas" for admin
-                document.getElementById('monthlyScheduleTab').style.display = (currentUser.role === 'admin') ? 'none' : 'block';
+                // Hide "Mėnesio Grafikas" for both admin and manager
+                document.getElementById('monthlyScheduleTab').style.display = 'none';
 
                 // Employees management: show tab; creation only for admin
                 document.getElementById('employeesTab').style.display = 'block';
@@ -845,7 +847,7 @@
                 if (totalWithNew > maxMonthlyHours) {
                     summaryHtml += `<br><strong style="color: #d32f2f;"> Su nauja pamaina: ${totalWithNew}h (limitas ~${maxMonthlyHours}h)</strong>`;
                     document.getElementById('scheduleValidationWarning').innerHTML = `
-                         <strong>Dėmesio:</strong> Pridėjus šią pamainavalau šis mėnesis būtų ${totalWithNew}h (limitas ~${maxMonthlyHours}h)
+                         <strong>Dėmesio:</strong> Pridėjus šią pamaina šis mėnesis būtų ${totalWithNew}h (limitas ~${maxMonthlyHours}h)
                     `;
                     document.getElementById('scheduleValidationWarning').style.display = 'block';
                 } else {
@@ -925,17 +927,38 @@
                 
                 const employees = await response.json();
                 const select = document.getElementById('employeeSelect');
-                const currentValue = select.value; 
-                
-                employees.forEach(emp => {
+                const currentValue = select.value;
+
+                // Rebuild options from scratch to avoid duplicates
+                select.innerHTML = '<option value="">-- Pasirinkti --</option>';
+
+                // Deduplicate by unique user id (fallback to employee id)
+                const unique = [];
+                const seen = new Set();
+                (employees || []).forEach(emp => {
+                    const key = (emp.user && emp.user.id) ? `u:${emp.user.id}` : `e:${emp.id}`;
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        unique.push(emp);
+                    }
+                });
+
+                // Sort employees by name for a consistent dropdown order
+                const sorted = unique.slice().sort((a, b) => {
+                    const an = (a.user?.name || '').toLocaleLowerCase('lt');
+                    const bn = (b.user?.name || '').toLocaleLowerCase('lt');
+                    return an.localeCompare(bn, 'lt');
+                });
+
+                sorted.forEach(emp => {
                     const option = document.createElement('option');
                     option.value = emp.id;
-                    option.textContent = `${emp.user.name} (${emp.position})`;
+                    option.textContent = `${emp.user?.name || 'Nežinomas'} (${emp.position || 'Darbuotojas'})`;
                     select.appendChild(option);
                 });
-                
-                
-                if (currentValue) {
+
+                // Restore previous selection if still present
+                if (currentValue && Array.from(select.options).some(o => o.value === currentValue)) {
                     select.value = currentValue;
                 }
             } catch (error) {
@@ -1225,6 +1248,11 @@
                 document.getElementById('messagesContent').classList.add('active');
                 loadConversations();
             } else if (tabName === 'employees') {
+                if (currentUser.role !== 'admin') {
+                    console.warn('Only admin can access employees management');
+                    switchTab('mySchedule');
+                    return;
+                }
                 document.getElementById('employeesContent').classList.add('active');
                 loadEmployeesAdmin();
             }
@@ -1243,7 +1271,15 @@
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
 
-                const employees = await response.json();
+                let employees = await response.json();
+                // Deduplicate by unique user id (fallback to employee id)
+                const seen = new Set();
+                employees = (employees || []).filter(emp => {
+                    const key = (emp.user && emp.user.id) ? `u:${emp.user.id}` : `e:${emp.id}`;
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
                 if (!employees || employees.length === 0) {
                     container.innerHTML = '<p>Nėra darbuotojų.</p>';
                     return;
@@ -1261,7 +1297,7 @@
                         <td>${emp.user?.role || ''}</td>
                         <td>${emp.position || ''}</td>
                         <td>${emp.department || ''}</td>
-                        ${currentUser.role === 'admin' ? `<td><button class="btn btn-danger" style="width:auto" onclick="deleteEmployee(${emp.id})">Trinti</button></td>` : ''}
+                        ${currentUser.role === 'admin' ? `<td><button class="btn" style="width:auto; margin-right: 5px; padding: 6px 12px; font-size: 12px;" onclick="editEmployee(${emp.id})">Redaguoti</button><button class="btn btn-danger" style="width:auto; padding: 6px 12px; font-size: 12px;" onclick="deleteEmployee(${emp.id})">Trinti</button></td>` : ''}
                     </tr>`;
                 });
 
@@ -1272,7 +1308,7 @@
             }
         }
 
-        async function createEmployee(event) {
+        async function saveEmployee(event) {
             event.preventDefault();
             const msg = document.getElementById('employeeCreateMessage');
             msg.innerHTML = '<div class="loading"> Kuriama...</div>';
@@ -1322,6 +1358,139 @@
                 loadEmployeesAdmin();
             } catch (error) {
                 alert('Klaida trinant: ' + error.message);
+            }
+        }
+
+        async function editEmployee(employeeId) {
+            try {
+                const response = await fetch(`${API_URL}/employees/${employeeId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const employee = await response.json();
+
+                // Populate form
+                document.getElementById('empId').value = employee.id;
+                document.getElementById('empName').value = employee.user?.name || '';
+                document.getElementById('empEmail').value = employee.user?.email || '';
+                document.getElementById('empPassword').value = ''; // Don't populate password
+                document.getElementById('empRole').value = employee.user?.role || 'employee';
+                document.getElementById('empPosition').value = employee.position || '';
+                document.getElementById('empDepartment').value = employee.department || '';
+
+                // Change form title and button
+                document.getElementById('employeeFormTitle').textContent = 'Redaguoti darbuotoją';
+                document.getElementById('employeeSubmitBtn').textContent = 'Išsaugoti';
+                document.getElementById('empPassword').required = false;
+                document.getElementById('empPassword').placeholder = 'Palikite tuščią jei nenorite keisti';
+
+                // Show form
+                document.getElementById('employeeCreateSection').style.display = 'block';
+                document.getElementById('employeeCreateMessage').innerHTML = '';
+            } catch (error) {
+                alert('Klaida kraunant darbuotoją: ' + error.message);
+            }
+        }
+
+        function cancelEmployeeEdit() {
+            document.getElementById('employeeCreateForm').reset();
+            document.getElementById('empId').value = '';
+            document.getElementById('employeeFormTitle').textContent = 'Pridėti naują darbuotoją';
+            document.getElementById('employeeSubmitBtn').textContent = 'Pridėti';
+            document.getElementById('empPassword').required = true;
+            document.getElementById('empPassword').placeholder = 'Laikinas slaptažodis';
+            document.getElementById('employeeCreateSection').style.display = 'none';
+        }
+
+        function showEmployeeForm() {
+            cancelEmployeeEdit();
+            document.getElementById('employeeCreateSection').style.display = 'block';
+        }
+
+        function updateUIBasedOnRole() {
+            // Update role badge
+            const roleSpan = document.getElementById('userRole');
+            roleSpan.textContent = currentUser.role.toUpperCase();
+            roleSpan.className = `badge badge-${currentUser.role}`;
+            
+            // Show/hide tabs based on role
+            if (currentUser.role === 'admin' || currentUser.role === 'manager') {
+                document.getElementById('myScheduleTab').style.display = 'none';
+                document.getElementById('allSchedulesTab').style.display = 'block';
+                document.getElementById('monthlyScheduleTab').style.display = 'none';
+                document.getElementById('employeesTab').style.display = 'block';
+                
+                if (currentUser.role === 'admin') {
+                    document.getElementById('employeeCreateSection').style.display = 'block';
+                } else {
+                    document.getElementById('employeeCreateSection').style.display = 'none';
+                }
+            } else {
+                document.getElementById('myScheduleTab').style.display = 'block';
+                document.getElementById('allSchedulesTab').style.display = 'none';
+                document.getElementById('monthlyScheduleTab').style.display = 'block';
+                document.getElementById('employeesTab').style.display = 'none';
+            }
+        }
+
+        async function saveEmployee(event) {
+            event.preventDefault();
+            const msg = document.getElementById('employeeCreateMessage');
+            msg.innerHTML = '<div class="loading"> Išsaugoma...</div>';
+
+            const empId = document.getElementById('empId').value;
+            const isEdit = empId !== '';
+
+            const payload = {
+                name: document.getElementById('empName').value.trim(),
+                email: document.getElementById('empEmail').value.trim(),
+                role: document.getElementById('empRole').value,
+                position: document.getElementById('empPosition').value.trim() || null,
+                department: document.getElementById('empDepartment').value.trim() || null,
+            };
+
+            if (!isEdit || document.getElementById('empPassword').value.trim()) {
+                payload.password = document.getElementById('empPassword').value.trim();
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/employees${isEdit ? '/' + empId : ''}`, {
+                    method: isEdit ? 'PUT' : 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || `Nepavyko ${isEdit ? 'atnaujinti' : 'sukurti'} darbuotojo`);
+                }
+
+                msg.innerHTML = `<div class="alert alert-success"> Darbuotojas ${isEdit ? 'atnaujintas' : 'sukurtas'}</div>`;
+                cancelEmployeeEdit();
+                
+                // If editing current user, update currentUser object
+                if (isEdit && data.user && data.user.id === currentUser.id) {
+                    currentUser = { ...currentUser, ...data.user };
+                    updateUIBasedOnRole();
+                    
+                    // If no longer admin, switch to appropriate tab
+                    if (currentUser.role !== 'admin' && document.getElementById('employeesContent').classList.contains('active')) {
+                        switchTab('mySchedule');
+                        return;
+                    }
+                }
+                
+                // Only reload employees list if user still has admin role
+                if (currentUser.role === 'admin') {
+                    loadEmployeesAdmin();
+                }
+                setTimeout(() => msg.innerHTML = '', 2500);
+            } catch (error) {
+                msg.innerHTML = `<div class="alert alert-error">Klaida: ${error.message}</div>`;
             }
         }
 
@@ -1520,8 +1689,19 @@
                 // Išvalome dropdown ir iš naujo kuriame visas opcijas
                 filterSelect.innerHTML = '<option value="">Visi darbuotojai</option>';
                 
+                // Deduplicate by unique user id (fallback to employee id)
+                const unique = [];
+                const seen = new Set();
+                (employees || []).forEach(emp => {
+                    const key = (emp.user && emp.user.id) ? `u:${emp.user.id}` : `e:${emp.id}`;
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        unique.push(emp);
+                    }
+                });
+
                 // Pridedame darbuotojus rūšiuotus pagal vardą
-                const sortedEmployees = employees.sort((a, b) => a.user.name.localeCompare(b.user.name, 'lt'));
+                const sortedEmployees = unique.sort((a, b) => (a.user?.name || '').localeCompare((b.user?.name || ''), 'lt'));
                 
                 sortedEmployees.forEach(emp => {
                     const option = document.createElement('option');

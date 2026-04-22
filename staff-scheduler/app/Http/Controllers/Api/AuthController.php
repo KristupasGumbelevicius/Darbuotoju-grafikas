@@ -50,6 +50,27 @@ class AuthController extends Controller
         return response()->json($request->user()->load('employee'));
     }
 
+    public function updateProfile(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,' . $request->user()->id,
+            'password' => 'nullable|string|min:6',
+        ]);
+
+        $user = $request->user();
+        $user->name = $request->name;
+        $user->email = $request->email;
+        
+        if ($request->filled('password')) {
+            $user->password = Hash::make($request->password);
+        }
+        
+        $user->save();
+
+        return response()->json(['user' => $user->load('employee'), 'message' => 'Profilis atnaujintas']);
+    }
+
     public function logout(Request $request)
     {
         $request->user()->tokens()->delete();
