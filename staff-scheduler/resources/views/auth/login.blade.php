@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Prisijungimas - Darbuotojų grafikų planavimas</title>
     <style>
         * {
@@ -117,6 +118,7 @@
         <div id="message"></div>
         
         <form id="loginForm">
+            @csrf
             <div class="form-group">
                 <label for="email">El. paštas:</label>
                 <input type="email" id="email" name="email" required>

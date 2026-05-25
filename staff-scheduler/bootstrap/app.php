@@ -22,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         
         $middleware->group('api', [
-            EnsureFrontendRequestsAreStateful::class,
+
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
         ]);
     })

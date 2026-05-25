@@ -14,7 +14,7 @@ class ScheduleStoreRequest extends FormRequest
             'employee_id' => ['required','exists:employees,id'],
             'date' => ['required','date'],
             'start_time' => ['required','date_format:H:i'],
-            'end_time' => ['required','date_format:H:i','after:start_time'],
+            'end_time' => ['required','date_format:H:i'],
         ];
     }
 
@@ -29,7 +29,6 @@ class ScheduleStoreRequest extends FormRequest
             'start_time.date_format' => 'Pradžios laikas turi būti HH:mm formatą',
             'end_time.required' => 'Pabaigos laikas yra reikalingas',
             'end_time.date_format' => 'Pabaigos laikas turi būti HH:mm formatą',
-            'end_time.after' => 'Pabaigos laikas turi būti po pradžios laiko',
         ];
     }
 }

@@ -191,9 +191,6 @@ class ScheduleController extends Controller
 
                 $start = $data['start_time'] ?? $schedule->getAttribute('start_time');
         $end = $data['end_time'] ?? $schedule->getAttribute('end_time');
-        if ($end <= $start) {
-            return response()->json(['error' => 'end_time must be after start_time'], 422);
-        }
 
         
         if (isset($data['start_time']) || isset($data['end_time']) || isset($data['date'])) {
