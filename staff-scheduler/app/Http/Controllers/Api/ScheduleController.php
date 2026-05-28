@@ -95,6 +95,7 @@ class ScheduleController extends Controller
             }
             $groupedByDate[$dateStr][] = [
                 'id' => $schedule->id,
+                'employee_id' => $schedule->employee_id,
                 'employee_name' => $schedule->employee?->user?->name ?? 'Unknown',
                 'start_time' => $schedule->start_time,
                 'end_time' => $schedule->end_time,
@@ -136,6 +137,17 @@ class ScheduleController extends Controller
         $data = $request->validated();
         $employee = Employee::findOrFail($data['employee_id']);
         $date = Carbon::createFromFormat('Y-m-d', $data['date']);
+
+        // Patikrinti, ar darbuotojas jau turi pamainu ta diena
+        $existingSchedule = Schedule::where('employee_id', $data['employee_id'])
+            ->where('date', $data['date'])
+            ->first();
+
+        if ($existingSchedule) {
+            return response()->json([
+                'message' => 'Darbuotojas jau turi pamainą šią dieną.',
+            ], 422);
+        }
 
         // Validuoti pagal Lietuvos darbo kodeksą
         $validation = $this->validationService->validateScheduleEntry(
@@ -467,6 +479,17 @@ class ScheduleController extends Controller
 
         $year = $request->year;
         $month = $request->month;
+
+        // Tikrina ar bandoma ištrintį praeitus mėnesius
+        $now = now();
+        $currentYear = $now->year;
+        $currentMonth = $now->month;
+        
+        if ($year < $currentYear || ($year === $currentYear && $month < $currentMonth)) {
+            return response()->json([
+                'message' => 'Negalima ištrinti praeitų mėnesių grafikų. Galite trinti tik dabartinį arba ateinančius mėnesius.',
+            ], 422);
+        }
 
         // Sukurti datos ribas mėnesiui
         $startDate = Carbon::create($year, $month, 1)->startOfMonth();

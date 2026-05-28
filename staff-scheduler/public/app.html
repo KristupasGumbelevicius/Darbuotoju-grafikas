@@ -478,9 +478,27 @@
         .conversation-preview {
             font-size: 12px;
             color: #999;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        #employeesList {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .messages-panel .panel-footer input {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .messages-panel .panel-footer button {
+            flex-shrink: 0;
         }
 
         .message-group {
@@ -595,8 +613,13 @@
         }
 
         .dark-mode .btn {
-            background: #4f46e5;
-            box-shadow: 0 18px 30px rgba(15, 23, 42, 0.45);
+            background: #6366f1;
+            color: white;
+            box-shadow: 0 18px 30px rgba(99, 102, 241, 0.18);
+        }
+
+        .dark-mode .btn:hover {
+            box-shadow: 0 20px 34px rgba(99, 102, 241, 0.24);
         }
 
         .dark-mode .btn-secondary {
@@ -660,7 +683,11 @@
         .dark-mode #chatHeader,
         .dark-mode .conversation-item,
         .dark-mode .message-bubble.other,
-        .dark-mode .profile-modal-content {
+        .dark-mode .profile-modal-content,
+        .dark-mode .messages-panel,
+        .dark-mode .messages-panel header,
+        .dark-mode .messages-panel .panel-body,
+        .dark-mode .messages-panel .panel-footer {
             background: #111827 !important;
             border-color: rgba(0, 0, 0, 0.25) !important;
             color: #e2e8f0 !important;
@@ -668,6 +695,49 @@
 
         .dark-mode #scheduleValidationWarning {
             border-color: #475569 !important;
+        }
+
+        .dark-mode .messages-panel .panel-footer input,
+        .dark-mode .messages-panel .panel-footer button {
+            background: #0f172a !important;
+            color: #e2e8f0 !important;
+            border-color: #334155 !important;
+        }
+
+        .dark-mode .conversation-item {
+            background: #111827 !important;
+            border-color: rgba(0, 0, 0, 0.25) !important;
+            color: #e2e8f0 !important;
+        }
+
+        .dark-mode .conversation-item:hover {
+            background: #252931 !important;
+        }
+
+        .dark-mode .conversation-item.active {
+            background: #1d4ed8 !important;
+            border-left-color: #60a5fa !important;
+        }
+
+        .dark-mode .messages-grid {
+            background: #111827;
+        }
+
+        .dark-mode .messages-panel .conversation-name {
+            color: #e2e8f0;
+        }
+
+        .dark-mode .messages-panel .conversation-preview {
+            color: #cbd5e1;
+        }
+
+        .dark-mode .message-time {
+            color: #94a3b8;
+        }
+
+        .profile-modal-content {
+            background: #ffffff;
+            border: 1px solid rgba(148, 163, 184, 0.18);
         }
 
         .dark-mode .calendar-nav button {
@@ -708,6 +778,221 @@
             color: #f8fafc;
             box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
         }
+
+        .messages-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+            min-height: 500px;
+        }
+
+        .messages-panel {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .messages-panel header {
+            background: #f8f9fa;
+            padding: 15px;
+            font-weight: 600;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .messages-panel .panel-body {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .messages-panel .panel-footer {
+            background: #f8f9fa;
+            padding: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        #scheduleCreateSection form,
+        #employeeCreateForm {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(120px, 1fr));
+            gap: 14px;
+            margin-top: 24px;
+            overflow-x: auto;
+            width: 100%;
+            padding-bottom: 1px;
+        }
+
+        .calendar-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            display: table;
+        }
+
+        .calendar-table th,
+        .calendar-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+        }
+
+        .calendar-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .calendar-table td {
+            min-height: 100px;
+            vertical-align: top;
+            background: #f9f9f9;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                margin: 0 auto;
+            }
+
+            .month-selector,
+            .messages-grid,
+            .user-info > div,
+            #scheduleCreateSection form,
+            #employeeCreateForm {
+                gap: 12px;
+            }
+
+            .messages-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .messages-panel {
+                min-height: 320px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 20px 24px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header p {
+                font-size: 0.95rem;
+                max-width: 100%;
+            }
+
+            .content {
+                padding: 24px 22px 28px;
+            }
+
+            .tab {
+                flex: 1 1 45%;
+                text-align: center;
+                white-space: nowrap;
+            }
+
+            .user-info > div {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .user-info .btn-danger {
+                width: 100%;
+                margin-top: 10px;
+                align-self: stretch;
+            }
+
+            .month-selector {
+                display: flex;
+                flex-wrap: wrap;
+                padding: 16px;
+            }
+
+            .month-selector label,
+            .month-selector input,
+            .month-selector select,
+            .month-selector button {
+                flex: 1 1 220px;
+                min-width: 140px;
+            }
+
+            .month-selector button {
+                width: 100%;
+            }
+
+            .messages-panel header,
+            .messages-panel .panel-footer {
+                padding: 14px;
+            }
+
+            .profile-modal-content {
+                width: calc(100% - 32px);
+                max-width: 100%;
+                margin: 16px;
+            }
+
+            .messages-panel {
+                min-height: auto;
+            }
+
+            .calendar-grid {
+                grid-template-columns: repeat(7, minmax(120px, 1fr));
+            }
+
+            .calendar-table {
+                display: block;
+                min-width: 760px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .header {
+                padding: 18px 18px;
+            }
+
+            .content {
+                padding: 20px 18px 24px;
+            }
+
+            .tab {
+                flex: 1 1 100%;
+            }
+
+            .theme-toggle {
+                position: static;
+                width: 100%;
+                margin-bottom: 18px;
+                text-align: center;
+            }
+
+            .month-selector {
+                padding: 14px;
+            }
+
+            .month-selector label,
+            .month-selector input,
+            .month-selector select,
+            .month-selector button {
+                flex: 1 1 100%;
+            }
+
+            #scheduleCreateSection form,
+            #employeeCreateForm {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
@@ -726,12 +1011,12 @@
                 
                 <div class="form-group">
                     <label>El. paštas</label>
-                    <input type="email" id="email" value="admin@test.lt">
+                    <input type="email" id="email">
                 </div>
                 
                 <div class="form-group">
                     <label>Slaptažodis</label>
-                    <input type="password" id="password" value="password">
+                    <input type="password" id="password">
                 </div>
                 
                 <button class="btn" onclick="login()">Prisijungti</button>
@@ -774,9 +1059,9 @@
                     
                     <div class="month-selector">
                         <label>Metai:</label>
-                        <input type="number" id="yearInput" value="2026" min="2020" max="2030" style="width: 100px;">
+                        <input type="number" id="yearInput" value="2026" min="2020" max="2030">
                         <label>Mėnuo:</label>
-                        <select id="monthInput" style="width: 150px;">
+                        <select id="monthInput">
                             <option value="1" selected>Sausis</option>
                             <option value="2">Vasaris</option>
                             <option value="3">Kovas</option>
@@ -806,9 +1091,9 @@
                     <div class="month-selector" style="margin-bottom: 20px; padding: 15px; border-radius: 8px;">
                         <h4 style="margin-top: 0; margin-bottom: 10px;">Mėnesio valdymas</h4>
                         <label>Metai:</label>
-                        <input type="number" id="clearYearInput" value="2026" min="2020" max="2030" style="width: 100px;">
+                        <input type="number" id="clearYearInput" value="2026" min="2020" max="2030">
                         <label>Mėnuo:</label>
-                        <select id="clearMonthInput" style="width: 150px;">
+                        <select id="clearMonthInput">
                             <option value="1" selected>Sausis</option>
                             <option value="2">Vasaris</option>
                             <option value="3">Kovas</option>
@@ -828,7 +1113,7 @@
                     <!-- Schedule Creation Form (Manager/Admin only) -->
                     <div id="scheduleCreateSection" style="display: none; margin-bottom: 20px; padding: 15px; border-radius: 8px;">
                         <h4 style="margin-top: 0;">Pridėti Grafiką Darbuotojui</h4>
-                        <form id="createScheduleForm" onsubmit="createSchedule(event)" style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; align-items: end;">
+                        <form id="createScheduleForm" onsubmit="createSchedule(event)" style="gap: 10px; align-items: end;">
                             <div>
                                 <label style="display: block; margin-bottom: 5px; font-weight: 600;">Darbuotojas</label>
                                 <select id="employeeSelect" required onchange="onEmployeeSelected()" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
@@ -886,19 +1171,19 @@
 
                     <div id="employeeCreateSection" style="display: none; margin-bottom: 20px;">
                         <h4 id="employeeFormTitle" style="margin: 10px 0;">Pridėti naują darbuotoją</h4>
-                        <form id="employeeCreateForm" onsubmit="saveEmployee(event)" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <form id="employeeCreateForm" onsubmit="saveEmployee(event)" style="gap: 10px;">
                             <input type="hidden" id="empId">
                             <input type="text" id="empName" placeholder="Vardas" required>
                             <input type="email" id="empEmail" placeholder="El. paštas" required>
                             <input type="password" id="empPassword" placeholder="Laikinas slaptažodis" required>
                             <select id="empRole" required>
-                                <option value="employee" selected>employee</option>
-                                <option value="manager">manager</option>
-                                <option value="admin">admin</option>
+                                <option value="employee" selected>Darbuotojas</option>
+                                <option value="manager">Vadovas</option>
+                                <option value="admin">Administratorius</option>
                             </select>
                             <input type="text" id="empPosition" placeholder="Pareigos">
                             <input type="text" id="empDepartment" placeholder="Skyrius">
-                            <div style="grid-column: 1 / -1; display: flex; gap: 10px;">
+                            <div style="grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap;">
                                 <button class="btn" type="submit" id="employeeSubmitBtn" style="width: auto;">Pridėti</button>
                                 <button class="btn btn-danger" type="reset" style="width: auto;" onclick="cancelEmployeeEdit()">Atšaukti</button>
                             </div>
@@ -917,29 +1202,23 @@
                 <div class="tab-content" id="messagesContent">
                     <h3>Žinutės</h3>
                     
-                    <div style="display: grid; grid-template-columns: 250px 1fr; gap: 20px; min-height: 500px;">
+                    <div class="messages-grid">
                         <!-- Conversations + Recipients panel -->
-                        <div style="border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;">
-                            <div style="background: #f8f9fa; padding: 15px; font-weight: 600; border-bottom: 1px solid #e0e0e0;">
-                                Pokalbiai
-                            </div>
-                            <div id="conversationsList" style="flex: 1; overflow-y: auto;"></div>
-                            <div style="background: #f8f9fa; padding: 15px; font-weight: 600; border-top: 1px solid #e0e0e0;">Adresatai</div>
-                            <div id="recipientsList" style="max-height: 220px; overflow-y: auto;"></div>
+                        <div class="messages-panel">
+                            <header>Pokalbiai</header>
+                            <div id="conversationsList" class="panel-body" style="padding: 15px;"></div>
+                            <header>Adresatai</header>
+                            <div id="recipientsList" class="panel-body" style="max-height: 220px; overflow-y: auto;"></div>
                         </div>
                         
                         <!-- Chat Window -->
-                        <div style="border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;">
-                            <div id="chatHeader" style="background: #f8f9fa; padding: 15px; font-weight: 600; border-bottom: 1px solid #e0e0e0;">
-                                Pasirinkite pokalbį
-                            </div>
-                            
-                            <div id="chatMessages" style="flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px;"></div>
-                            
-                            <div id="chatInput" style="padding: 15px; border-top: 1px solid #e0e0e0; display: none;">
-                                <div style="display: flex; gap: 10px;">
-                                    <input type="text" id="messageText" placeholder="Parašykite žinutę..." style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
-                                    <button class="btn" onclick="sendMessage()" style="width: auto; padding: 10px 20px;">Siųsti</button>
+                        <div class="messages-panel">
+                            <header id="chatHeader">Pasirinkite pokalbį</header>
+                            <div id="chatMessages" class="panel-body" style="padding: 15px; display: flex; flex-direction: column; gap: 10px;"></div>
+                            <div id="chatInput" class="panel-footer">
+                                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                    <input type="text" id="messageText" placeholder="Prašome pasirinkti pokalbį" style="flex: 1 1 180px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; min-width: 0;" disabled>
+                                    <button class="btn" id="sendMessageBtn" onclick="sendMessage()" style="width: auto; padding: 10px 20px;" disabled>Siųsti</button>
                                 </div>
                             </div>
                         </div>
@@ -1000,7 +1279,7 @@
 
         initTheme();
 
-        // Check if already logged in
+        // Patikrinti ar prisijungęs
         if (token) {
             checkAuth();
         }
@@ -1030,6 +1309,23 @@
             toggle.textContent = document.body.classList.contains('dark-mode') ? 'Šviesus režimas' : 'Tamsus režimas';
         }
 
+        function showAlert(container, message, type = 'error') {
+            container.innerHTML = '';
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.style.whiteSpace = 'pre-line';
+            alertDiv.textContent = message;
+            container.appendChild(alertDiv);
+        }
+
+        function showLoading(container, text = 'Kraunama...') {
+            container.innerHTML = '';
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'loading';
+            loadingDiv.textContent = text;
+            container.appendChild(loadingDiv);
+        }
+
         async function login() {
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
@@ -1053,10 +1349,10 @@
                     currentUser = data.user;
                     showDashboard();
                 } else {
-                    errorDiv.innerHTML = `<div class="alert alert-error">${data.message || 'Prisijungimas nepavyko'}</div>`;
+                    showAlert(errorDiv, data.message || 'Prisijungimas nepavyko');
                 }
             } catch (error) {
-                errorDiv.innerHTML = `<div class="alert alert-error">Klaida: ${error.message}</div>`;
+                showAlert(errorDiv, `Klaida: ${error.message}`);
             }
         }
 
@@ -1134,10 +1430,10 @@
                 document.getElementById('userName').textContent = `Sveiki, ${name}!`;
                 document.getElementById('userEmail').textContent = email;
 
-                messageDiv.innerHTML = '<div class="alert alert-success">Profilis atnaujintas</div>';
+                showAlert(messageDiv, 'Profilis atnaujintas', 'success');
                 setTimeout(() => closeProfile(), 2000);
             } catch (error) {
-                messageDiv.innerHTML = `<div class="alert alert-error">Klaida: ${error.message}</div>`;
+                showAlert(messageDiv, `Klaida: ${error.message}`);
             }
         }
 
@@ -1149,7 +1445,7 @@
             document.getElementById('userEmail').textContent = currentUser.email;
             
             const roleSpan = document.getElementById('userRole');
-            roleSpan.textContent = currentUser.role.toUpperCase();
+            roleSpan.textContent = formatRole(currentUser.role);
             roleSpan.className = `badge badge-${currentUser.role}`;
             
             // Išvalyti visus active tab'us
@@ -1267,39 +1563,34 @@
 
                 
                 const summary = data.summary;
-                let summaryHtml = `
-                    Bendros valandos šio mėnesio: ${summary.total_hours || 0}h <br>
-                    Darbo dienos: ${summary.working_days || 0}<br>
-                    Poilsio dienos: ${summary.rest_days || 0}
-                `;
+                let summaryText = `Bendros valandos šio mėnesio: ${summary.total_hours || 0}h\nDarbo dienos: ${summary.working_days || 0}\nPoilsio dienos: ${summary.rest_days || 0}`;
 
-                
                 const totalWithNew = (summary.total_hours || 0) + 12;
-                
-                
                 const maxMonthlyHours = 190;
+                const warningDiv = document.getElementById('scheduleValidationWarning');
 
                 if (totalWithNew > maxMonthlyHours) {
-                    summaryHtml += `<br><strong style="color: #d32f2f;"> Su nauja pamaina: ${totalWithNew}h (limitas ~${maxMonthlyHours}h)</strong>`;
-                    document.getElementById('scheduleValidationWarning').innerHTML = `
-                         <strong>Dėmesio:</strong> Pridėjus šią pamaina šis mėnesis būtų ${totalWithNew}h (limitas ~${maxMonthlyHours}h)
-                    `;
-                    document.getElementById('scheduleValidationWarning').style.display = 'block';
+                    summaryText += `\n\nSu nauja pamaina: ${totalWithNew}h (limitas ~${maxMonthlyHours}h)`;
+                    warningDiv.textContent = `Dėmesio: Pridėjus šią pamainą šis mėnesis būtų ${totalWithNew}h (limitas ~${maxMonthlyHours}h)`;
+                    warningDiv.style.whiteSpace = 'pre-line';
+                    warningDiv.style.display = 'block';
                 } else {
-                    document.getElementById('scheduleValidationWarning').style.display = 'none';
+                    warningDiv.style.display = 'none';
                 }
 
-                // tikrina 4+4 cikla jei pasirinkta diena
                 if (day) {
                     const cycleWarning = check4Plus4Cycle(data.schedule, month, day);
                     if (cycleWarning) {
-                        summaryHtml += `<br><strong style="color: #d32f2f;">${cycleWarning}</strong>`;
-                        document.getElementById('scheduleValidationWarning').innerHTML = cycleWarning;
-                        document.getElementById('scheduleValidationWarning').style.display = 'block';
+                        summaryText += `\n\n${cycleWarning}`;
+                        warningDiv.textContent = cycleWarning;
+                        warningDiv.style.whiteSpace = 'pre-line';
+                        warningDiv.style.display = 'block';
                     }
                 }
 
-                document.getElementById('scheduleHoursSummaryText').innerHTML = summaryHtml;
+                const summaryTextDiv = document.getElementById('scheduleHoursSummaryText');
+                summaryTextDiv.textContent = summaryText;
+                summaryTextDiv.style.whiteSpace = 'pre-line';
                 document.getElementById('scheduleHoursSummary').style.display = 'block';
             } catch (error) {
                 console.warn('Could not fetch month data:', error);
@@ -1413,13 +1704,26 @@
             event.preventDefault();
             
             const messageDiv = document.getElementById('createScheduleMessage');
+            
+            // Datan validacija - patikrinti ar darbuotojas jau turi pamainu sia diena
+            const employeeId = parseInt(document.getElementById('employeeSelect').value);
+            const month = String(document.getElementById('scheduleMonth').value).padStart(2, '0');
+            const day = String(document.getElementById('scheduleDay').value).padStart(2, '0');
+            const dateStr = `2026-${month}-${day}`;
+            
+            // Patikrinti visus rodomus grafikus
+            const scheduleItems = document.querySelectorAll('[data-employee-id][data-date]');
+            for (let item of scheduleItems) {
+                if (parseInt(item.dataset.employeeId) === employeeId && item.dataset.date === dateStr) {
+                    showAlert(messageDiv, 'Darbuotojas jau turi pamainu sia diena. Viena diena - viena pamaina.');
+                    return;
+                }
+            }
+            
             messageDiv.innerHTML = '<div class="loading">⏳ Kuriama...</div>';
             
             // data
             const year = 2026;
-            const month = String(document.getElementById('scheduleMonth').value).padStart(2, '0');
-            const day = String(document.getElementById('scheduleDay').value).padStart(2, '0');
-            const dateStr = `${year}-${month}-${day}`;
             
             // grafiko pamainos laikas
             const shift = document.getElementById('scheduleShift').value;
@@ -1430,7 +1734,7 @@
             }
             
             const data = {
-                employee_id: parseInt(document.getElementById('employeeSelect').value),
+                employee_id: employeeId,
                 date: dateStr,
                 start_time: startTime,
                 end_time: endTime
@@ -1477,10 +1781,10 @@
                     if (result.stats) {
                         errorMsg += '\n\nStatistika:\n' + JSON.stringify(result.stats, null, 2);
                     }
-                    messageDiv.innerHTML = `<div class="alert alert-error">${errorMsg.replace(/\n/g, '<br>')}</div>`;
+                    showAlert(messageDiv, errorMsg);
                 }
             } catch (error) {
-                messageDiv.innerHTML = `<div class="alert alert-error">Klaida: ${error.message}</div>`;
+                showAlert(messageDiv, `Klaida: ${error.message}`);
             }
         }
 
@@ -1496,7 +1800,7 @@
             }
             
             const messageDiv = document.getElementById('createScheduleMessage');
-            messageDiv.innerHTML = '<div class="loading">⏳ Užpildomi grafikai...</div>';
+            messageDiv.innerHTML = '<div class="loading"> Užpildomi grafikai...</div>';
             
             const year = 2026;
             const startDate = new Date(year, parseInt(month) - 1, parseInt(startDay));
@@ -1574,19 +1878,27 @@
             }
             
             // parodo rezultata
-            let resultMsg = `<div class="alert alert-success"> Užpildyta! Pridėta ${successCount} grafikų`;
+            const successAlert = document.createElement('div');
+            successAlert.className = 'alert alert-success';
+            successAlert.style.whiteSpace = 'pre-line';
+            let statusText = `Užpildyta! Pridėta ${successCount} grafikų`;
             if (failCount > 0) {
-                resultMsg += `, Nepavyko ${failCount}`;
+                statusText += `, Nepavyko ${failCount}`;
             }
-            resultMsg += '</div>';
-            
+            successAlert.textContent = statusText;
+
+            messageDiv.innerHTML = '';
+            messageDiv.appendChild(successAlert);
+
             if (errors.length > 0) {
-                resultMsg += '<div class="alert alert-warning" style="margin-top: 10px;"><strong>Problemos:</strong><br>' + errors.slice(0, 3).join('<br>') + (errors.length > 3 ? '<br>...' : '') + '</div>';
+                const warningDiv = document.createElement('div');
+                warningDiv.className = 'alert alert-warning';
+                warningDiv.style.marginTop = '10px';
+                warningDiv.style.whiteSpace = 'pre-line';
+                warningDiv.textContent = `Problemos:\n${errors.slice(0, 3).join('\n')}${errors.length > 3 ? '\n...' : ''}`;
+                messageDiv.appendChild(warningDiv);
             }
-            
-            messageDiv.innerHTML = resultMsg;
-            
-            
+
             setTimeout(() => {
                 loadAllSchedules();
             }, 1000);
@@ -1634,23 +1946,31 @@
                 }
 
                 const result = await response.json();
-                summaryDiv.innerHTML = `
-                    <div class="alert alert-success">
-                         ${result.message}<br>
-                        Sugeneruota: ${result.total_schedules} grafikų įrašų<br>
-                        Darbuotojai: ${result.employees_count}
-                    </div>
-                `;
+                showAlert(summaryDiv, `${result.message}\nSugeneruota: ${result.total_schedules} grafikų įrašų\nDarbuotojai: ${result.employees_count}`, 'success');
                 loadMonthlySchedule(); // Perkraunam grafiką
             } catch (error) {
-                document.getElementById('monthlySummary').innerHTML = `<div class="alert alert-error"> Klaida: ${error.message}</div>`;
+                const summaryDiv = document.getElementById('monthlySummary');
+                if (summaryDiv) {
+                    showAlert(summaryDiv, `Klaida: ${error.message}`);
+                }
                 console.error('Error:', error);
             }
         }
 
         async function clearMonthlySchedule() {
-            const year = document.getElementById('clearYearInput').value;
-            const month = document.getElementById('clearMonthInput').value;
+            const year = parseInt(document.getElementById('clearYearInput').value);
+            const month = parseInt(document.getElementById('clearMonthInput').value);
+            
+            // Get current date
+            const today = new Date();
+            const currentYear = today.getFullYear();
+            const currentMonth = today.getMonth() + 1; // 1-12
+            
+            // Check if user is trying to delete past months
+            if (year < currentYear || (year === currentYear && month < currentMonth)) {
+                alert('Negalima ištrinti praeitų mėnesių grafikų. Galite trinti tik dabartinį arba ateinančius mėnesius.');
+                return;
+            }
             
             const monthNames = ['Sausis', 'Vasaris', 'Kovas', 'Balandis', 'Gegužė', 'Birželis', 
                               'Liepa', 'Rugpjūtis', 'Rugsėjis', 'Spalis', 'Lapkritis', 'Gruodis'];
@@ -1686,11 +2006,7 @@
                 }
 
                 const result = await response.json();
-                summaryDiv.innerHTML = `
-                    <div class="alert alert-success">
-                         ${result.message}
-                    </div>
-                `;
+                showAlert(summaryDiv, result.message, 'success');
                 // Reload the schedules list
                 loadAllSchedules();
                 
@@ -1703,7 +2019,7 @@
             } catch (error) {
                 const summaryDiv = document.getElementById('monthlySummary') || document.getElementById('tempSummary');
                 if (summaryDiv) {
-                    summaryDiv.innerHTML = `<div class="alert alert-error"> Klaida: ${error.message}</div>`;
+                    showAlert(summaryDiv, `Klaida: ${error.message}`);
                 }
                 console.error('Error:', error);
             }
@@ -1742,6 +2058,7 @@
                 loadAllSchedules();
             } else if (tabName === 'messages') {
                 document.getElementById('messagesContent').classList.add('active');
+                setChatInputEnabled(false);
                 loadConversations();
             } else if (tabName === 'employees') {
                 if (currentUser.role !== 'admin') {
@@ -1754,6 +2071,18 @@
                 document.getElementById('employeeCreateSection').style.display = 'none';
                 loadEmployeesAdmin();
             }
+        }
+
+        function createTextAlert(message, type = 'error') {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            return alert;
+        }
+
+        function setContainerMessage(container, message, type = 'error') {
+            container.innerHTML = '';
+            container.appendChild(createTextAlert(message, type));
         }
 
         async function loadEmployeesAdmin() {
@@ -1770,7 +2099,6 @@
                 }
 
                 let employees = await response.json();
-                // Deduplicate by unique user id (fallback to employee id)
                 const seen = new Set();
                 employees = (employees || []).filter(emp => {
                     const key = (emp.user && emp.user.id) ? `u:${emp.user.id}` : `e:${emp.id}`;
@@ -1778,31 +2106,86 @@
                     seen.add(key);
                     return true;
                 });
+
                 if (!employees || employees.length === 0) {
                     container.innerHTML = '<p>Nėra darbuotojų.</p>';
                     return;
                 }
 
-                let html = '<table class="schedule-table"><thead><tr>'+
-                    '<th>Vardas</th><th>El. paštas</th><th>Rolė</th><th>Pareigos</th><th>Skyrius</th>'+
-                    (currentUser.role === 'admin' ? '<th>Veiksmai</th>' : '')+
-                    '</tr></thead><tbody>';
+                const table = document.createElement('table');
+                table.className = 'schedule-table';
 
-                employees.forEach(emp => {
-                    html += `<tr>
-                        <td>${emp.user?.name || ''}</td>
-                        <td>${emp.user?.email || ''}</td>
-                        <td>${emp.user?.role || ''}</td>
-                        <td>${emp.position || ''}</td>
-                        <td>${emp.department || ''}</td>
-                        ${currentUser.role === 'admin' ? `<td><button class="btn" style="width:auto; margin-right: 5px; padding: 6px 12px; font-size: 12px;" onclick="editEmployee(${emp.id})">Redaguoti</button><button class="btn btn-danger" style="width:auto; padding: 6px 12px; font-size: 12px;" onclick="deleteEmployee(${emp.id})">Trinti</button></td>` : ''}
-                    </tr>`;
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                ['Vardas', 'El. paštas', 'Rolė', 'Pareigos', 'Skyrius'].forEach(text => {
+                    const th = document.createElement('th');
+                    th.textContent = text;
+                    headerRow.appendChild(th);
                 });
+                if (currentUser.role === 'admin') {
+                    const th = document.createElement('th');
+                    th.textContent = 'Veiksmai';
+                    headerRow.appendChild(th);
+                }
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
 
-                html += '</tbody></table>';
-                container.innerHTML = html;
+                const tbody = document.createElement('tbody');
+                employees.forEach(emp => {
+                    const row = document.createElement('tr');
+
+                    const nameCell = document.createElement('td');
+                    nameCell.textContent = emp.user?.name || '';
+                    row.appendChild(nameCell);
+
+                    const emailCell = document.createElement('td');
+                    emailCell.textContent = emp.user?.email || '';
+                    row.appendChild(emailCell);
+
+                    const roleCell = document.createElement('td');
+                    roleCell.textContent = formatRole(emp.user?.role || '');
+                    row.appendChild(roleCell);
+
+                    const positionCell = document.createElement('td');
+                    positionCell.textContent = emp.position || '';
+                    row.appendChild(positionCell);
+
+                    const departmentCell = document.createElement('td');
+                    departmentCell.textContent = emp.department || '';
+                    row.appendChild(departmentCell);
+
+                    if (currentUser.role === 'admin') {
+                        const actionCell = document.createElement('td');
+                        const editBtn = document.createElement('button');
+                        editBtn.className = 'btn';
+                        editBtn.style.cssText = 'width:auto; margin-right: 5px; padding: 6px 12px; font-size: 12px;';
+                        editBtn.textContent = 'Redaguoti';
+                        editBtn.addEventListener('click', () => editEmployee(emp.id));
+
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.className = 'btn btn-danger';
+                        deleteBtn.style.cssText = 'width:auto; padding: 6px 12px; font-size: 12px;';
+                        deleteBtn.textContent = 'Trinti';
+                        deleteBtn.addEventListener('click', () => deleteEmployee(emp.id));
+
+                        actionCell.appendChild(editBtn);
+                        actionCell.appendChild(deleteBtn);
+                        row.appendChild(actionCell);
+                    }
+
+                    tbody.appendChild(row);
+                });
+                table.appendChild(tbody);
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'table-responsive';
+                wrapper.appendChild(table);
+
+                container.innerHTML = '';
+                container.appendChild(wrapper);
             } catch (error) {
-                document.getElementById('employeesList').innerHTML = `<div class="alert alert-error">Klaida: ${error.message}</div>`;
+                const container = document.getElementById('employeesList');
+                setContainerMessage(container, `Klaida: ${error.message}`);
             }
         }
 
@@ -1836,12 +2219,12 @@
                     throw new Error(data.message || 'Nepavyko sukurti darbuotojo');
                 }
 
-                msg.innerHTML = '<div class="alert alert-success"> Darbuotojas sukurtas</div>';
+                showAlert(msg, 'Darbuotojas sukurtas', 'success');
                 document.getElementById('employeeCreateForm').reset();
                 loadEmployeesAdmin();
-                setTimeout(() => msg.innerHTML = '', 2500);
+                setTimeout(() => { msg.innerHTML = ''; }, 2500);
             } catch (error) {
-                msg.innerHTML = `<div class="alert alert-error">Klaida: ${error.message}</div>`;
+                showAlert(msg, `Klaida: ${error.message}`);
             }
         }
 
@@ -1905,10 +2288,19 @@
             document.getElementById('employeeCreateSection').style.display = 'block';
         }
 
+        function formatRole(role) {
+            const roleNames = {
+                admin: 'Administratorius',
+                manager: 'Vadovas',
+                employee: 'Darbuotojas'
+            };
+            return roleNames[role] || role;
+        }
+
         function updateUIBasedOnRole() {
             // Update role badge
             const roleSpan = document.getElementById('userRole');
-            roleSpan.textContent = currentUser.role.toUpperCase();
+            roleSpan.textContent = formatRole(currentUser.role);
             roleSpan.className = `badge badge-${currentUser.role}`;
             
             // Show/hide tabs based on role
@@ -1962,7 +2354,7 @@
                     throw new Error(data.message || `Nepavyko ${isEdit ? 'atnaujinti' : 'sukurti'} darbuotojo`);
                 }
 
-                msg.innerHTML = `<div class="alert alert-success"> Darbuotojas ${isEdit ? 'atnaujintas' : 'sukurtas'}</div>`;
+                showAlert(msg, `Darbuotojas ${isEdit ? 'atnaujintas' : 'sukurtas'}`, 'success');
                 cancelEmployeeEdit();
                 
                 // If editing current user, update currentUser object
@@ -1981,14 +2373,13 @@
                 if (currentUser.role === 'admin') {
                     loadEmployeesAdmin();
                 }
-                setTimeout(() => msg.innerHTML = '', 2500);
+                setTimeout(() => { msg.innerHTML = ''; }, 2500);
             } catch (error) {
-                msg.innerHTML = `<div class="alert alert-error">Klaida: ${error.message}</div>`;
+                showAlert(msg, `Klaida: ${error.message}`);
             }
         }
 
         async function loadMySchedule() {
-            // neleidžia krauti jei admin/manager
             if (currentUser.role === 'admin' || currentUser.role === 'manager') {
                 console.warn('Admin/Manager role should not load mySchedule');
                 return;
@@ -2004,39 +2395,61 @@
                 
                 if (!response.ok) {
                     const errorData = await response.json().catch(() => ({ message: 'Klaida' }));
-                    container.innerHTML = `<div class="alert alert-error">${errorData.message || errorData.error || 'Nepavyko krausti grafiko'}</div>`;
+                    setContainerMessage(container, errorData.message || errorData.error || 'Nepavyko krausti grafiko');
                     return;
                 }
                 
                 const schedules = await response.json();
                 console.log('My schedules:', schedules);
                 
-                if (!Array.isArray(schedules)) {
+                if (!Array.isArray(schedules) || schedules.length === 0) {
                     container.innerHTML = '<p>Jūs dar neturite jokio grafiko.</p>';
                     return;
                 }
                 
-                if (schedules.length === 0) {
-                    container.innerHTML = '<p>Jūs dar neturite jokio grafiko.</p>';
-                    return;
-                }
-                
-                let html = '<table class="schedule-table"><thead><tr><th>Data</th><th>Pradžia</th><th>Pabaiga</th><th>Valandos</th></tr></thead><tbody>';
-                
+                const table = document.createElement('table');
+                table.className = 'schedule-table';
+
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                ['Data', 'Pradžia', 'Pabaiga', 'Valandos'].forEach(text => {
+                    const th = document.createElement('th');
+                    th.textContent = text;
+                    headerRow.appendChild(th);
+                });
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+
+                const tbody = document.createElement('tbody');
                 schedules.forEach(schedule => {
                     const hours = calculateHours(schedule.start_time, schedule.end_time);
-                    html += `<tr>
-                        <td>${schedule.date}</td>
-                        <td>${schedule.start_time}</td>
-                        <td>${schedule.end_time}</td>
-                        <td>${hours.toFixed(1)}h</td>
-                    </tr>`;
+
+                    const row = document.createElement('tr');
+
+                    const dateCell = document.createElement('td');
+                    dateCell.textContent = schedule.date || '';
+                    row.appendChild(dateCell);
+
+                    const startCell = document.createElement('td');
+                    startCell.textContent = schedule.start_time || '';
+                    row.appendChild(startCell);
+
+                    const endCell = document.createElement('td');
+                    endCell.textContent = schedule.end_time || '';
+                    row.appendChild(endCell);
+
+                    const hoursCell = document.createElement('td');
+                    hoursCell.textContent = `${hours.toFixed(1)}h`;
+                    row.appendChild(hoursCell);
+
+                    tbody.appendChild(row);
                 });
-                
-                html += '</tbody></table>';
-                container.innerHTML = html;
+
+                table.appendChild(tbody);
+                container.innerHTML = '';
+                container.appendChild(table);
             } catch (error) {
-                container.innerHTML = `<div class="alert alert-error">Klaida kraunant grafiką: ${error.message}</div>`;
+                setContainerMessage(container, `Klaida kraunant grafiką: ${error.message}`);
                 console.error('Error:', error);
             }
         }
@@ -2098,33 +2511,61 @@
                         }
                     });
                     
-                    summaryDiv.innerHTML = `
-                        <div class="summary-cards">
-                            <div class="summary-card">
-                                <h3>${totalHours}</h3>
-                                <p>Bendros valandos ${selectedEmployee ? '(pasirinktas)' : '(visi)'}</p>
-                            </div>
-                            <div class="summary-card">
-                                <h3>${totalWorkingDays}</h3>
-                                <p>Darbo dienos ${selectedEmployee ? '(pasirinktas)' : '(visi)'}</p>
-                            </div>
-                            <div class="summary-card">
-                                <h3>${filteredSchedules.length}</h3>
-                                <p>Darbuotojai</p>
-                            </div>
-                        </div>
-                        <div class="alert alert-success"> Grafikas atitinka Lietuvos darbo įstatymus</div>
-                    `;
+                    summaryDiv.innerHTML = '';
+                    const summaryCards = document.createElement('div');
+                    summaryCards.className = 'summary-cards';
+
+                    const totalHoursCard = document.createElement('div');
+                    totalHoursCard.className = 'summary-card';
+                    const totalHoursHeading = document.createElement('h3');
+                    totalHoursHeading.textContent = `${totalHours}`;
+                    const totalHoursText = document.createElement('p');
+                    totalHoursText.textContent = `Bendros valandos ${selectedEmployee ? '(pasirinktas)' : '(visi)'}`;
+                    totalHoursCard.appendChild(totalHoursHeading);
+                    totalHoursCard.appendChild(totalHoursText);
+                    summaryCards.appendChild(totalHoursCard);
+
+                    const workingDaysCard = document.createElement('div');
+                    workingDaysCard.className = 'summary-card';
+                    const workingDaysHeading = document.createElement('h3');
+                    workingDaysHeading.textContent = `${totalWorkingDays}`;
+                    const workingDaysText = document.createElement('p');
+                    workingDaysText.textContent = `Darbo dienos ${selectedEmployee ? '(pasirinktas)' : '(visi)'}`;
+                    workingDaysCard.appendChild(workingDaysHeading);
+                    workingDaysCard.appendChild(workingDaysText);
+                    summaryCards.appendChild(workingDaysCard);
+
+                    const employeesCard = document.createElement('div');
+                    employeesCard.className = 'summary-card';
+                    const employeesHeading = document.createElement('h3');
+                    employeesHeading.textContent = `${filteredSchedules.length}`;
+                    const employeesText = document.createElement('p');
+                    employeesText.textContent = 'Darbuotojai';
+                    employeesCard.appendChild(employeesHeading);
+                    employeesCard.appendChild(employeesText);
+                    summaryCards.appendChild(employeesCard);
+
+                    summaryDiv.appendChild(summaryCards);
+                    const successAlert = document.createElement('div');
+                    successAlert.className = 'alert alert-success';
+                    successAlert.textContent = 'Grafikas atitinka Lietuvos darbo įstatymus';
+                    summaryDiv.appendChild(successAlert);
                     
                     // Rodome filtruotų darbuotojų grafikus
-                    let html = '';
+                    listDiv.innerHTML = '';
                     filteredSchedules.forEach(empSchedule => {
-                        html += `<div style="margin-bottom: 40px;">
-                            <h4 style="margin: 20px 0 10px 0; color: #5e72e4;">${empSchedule.employee_name}</h4>
-                            ${renderCalendarView(empSchedule)}
-                        </div>`;
+                        const wrapper = document.createElement('div');
+                        wrapper.style.marginBottom = '40px';
+
+                        const title = document.createElement('h4');
+                        title.style.margin = '20px 0 10px 0';
+                        title.style.color = '#5e72e4';
+                        title.textContent = empSchedule.employee_name || '';
+                        wrapper.appendChild(title);
+
+                        wrapper.appendChild(renderCalendarView(empSchedule));
+                        listDiv.appendChild(wrapper);
                     });
-                    listDiv.innerHTML = html;
                     
                 } else {
                     // Employee mato tik savo grafiką
@@ -2133,34 +2574,61 @@
                         return;
                     }
                     
-                    summaryDiv.innerHTML = `
-                        <div class="summary-cards">
-                            <div class="summary-card">
-                                <h3>${data.summary.total_hours || 0}</h3>
-                                <p>Bendros valandos</p>
-                            </div>
-                            <div class="summary-card">
-                                <h3>${data.summary.working_days || 0}</h3>
-                                <p>Darbo dienos</p>
-                            </div>
-                            <div class="summary-card">
-                                <h3>${data.summary.rest_days || 0}</h3>
-                                <p>Poilsio dienos</p>
-                            </div>
-                            <div class="summary-card">
-                                <h3>${data.summary.average_daily_hours || 0}</h3>
-                                <p>Vid. valandos/dieną</p>
-                            </div>
-                        </div>
-                        ${data.summary.compliant ? 
-                            '<div class="alert alert-success"> Grafikas atitinka Lietuvos darbo įstatymus</div>' : 
-                            '<div class="alert alert-error"> Grafikas viršija leistinus limitus!</div>'}
-                    `;
-                    
-                    listDiv.innerHTML = renderCalendarView(data);
+                    summaryDiv.innerHTML = '';
+                    const summaryCards = document.createElement('div');
+                    summaryCards.className = 'summary-cards';
+
+                    const totalHoursCard = document.createElement('div');
+                    totalHoursCard.className = 'summary-card';
+                    const totalHoursHeading = document.createElement('h3');
+                    totalHoursHeading.textContent = `${data.summary.total_hours || 0}`;
+                    const totalHoursText = document.createElement('p');
+                    totalHoursText.textContent = 'Bendros valandos';
+                    totalHoursCard.appendChild(totalHoursHeading);
+                    totalHoursCard.appendChild(totalHoursText);
+                    summaryCards.appendChild(totalHoursCard);
+
+                    const workingDaysCard = document.createElement('div');
+                    workingDaysCard.className = 'summary-card';
+                    const workingDaysHeading = document.createElement('h3');
+                    workingDaysHeading.textContent = `${data.summary.working_days || 0}`;
+                    const workingDaysText = document.createElement('p');
+                    workingDaysText.textContent = 'Darbo dienos';
+                    workingDaysCard.appendChild(workingDaysHeading);
+                    workingDaysCard.appendChild(workingDaysText);
+                    summaryCards.appendChild(workingDaysCard);
+
+                    const restDaysCard = document.createElement('div');
+                    restDaysCard.className = 'summary-card';
+                    const restDaysHeading = document.createElement('h3');
+                    restDaysHeading.textContent = `${data.summary.rest_days || 0}`;
+                    const restDaysText = document.createElement('p');
+                    restDaysText.textContent = 'Poilsio dienos';
+                    restDaysCard.appendChild(restDaysHeading);
+                    restDaysCard.appendChild(restDaysText);
+                    summaryCards.appendChild(restDaysCard);
+
+                    const avgHoursCard = document.createElement('div');
+                    avgHoursCard.className = 'summary-card';
+                    const avgHoursHeading = document.createElement('h3');
+                    avgHoursHeading.textContent = `${data.summary.average_daily_hours || 0}`;
+                    const avgHoursText = document.createElement('p');
+                    avgHoursText.textContent = 'Vid. valandos/dieną';
+                    avgHoursCard.appendChild(avgHoursHeading);
+                    avgHoursCard.appendChild(avgHoursText);
+                    summaryCards.appendChild(avgHoursCard);
+
+                    summaryDiv.appendChild(summaryCards);
+                    const complianceAlert = document.createElement('div');
+                    complianceAlert.className = data.summary.compliant ? 'alert alert-success' : 'alert alert-error';
+                    complianceAlert.textContent = data.summary.compliant ? 'Grafikas atitinka Lietuvos darbo įstatymus' : 'Grafikas viršija leistinus limitus!';
+                    summaryDiv.appendChild(complianceAlert);
+
+                    listDiv.innerHTML = '';
+                    listDiv.appendChild(renderCalendarView(data));
                 }
             } catch (error) {
-                summaryDiv.innerHTML = `<div class="alert alert-error">Klaida: ${error.message}</div>`;
+                setContainerMessage(summaryDiv, `Klaida: ${error.message}`);
                 console.error('Error:', error);
             }
         }
@@ -2214,59 +2682,73 @@
         }
         function renderCalendarView(data) {
             if (!data.schedule || data.schedule.length === 0) {
-                return '<p>Nėra grafikų šiam mėnesiui.</p>';
+                const emptyMessage = document.createElement('p');
+                emptyMessage.textContent = 'Nėra grafikų šiam mėnesiui.';
+                return emptyMessage;
             }
             
-            const daysOfWeek = ['Pirmadienis', 'Antradienis', 'Trečiadienis', 'Ketvirtadienis', 'Penktadienis', 'Šeštadienis', 'Sekmadienis'];
             const daysShort = ['Pr', 'A', 'T', 'K', 'Pn', 'Š', 'S'];
-            
-            let html = '';
-            
-            // Calendar header
-            html += '<div class="calendar-grid">';
+            const calendarGrid = document.createElement('div');
+            calendarGrid.className = 'calendar-grid';
+
             daysShort.forEach(day => {
-                html += `<div class="calendar-header">${day}</div>`;
+                const headerCell = document.createElement('div');
+                headerCell.className = 'calendar-header';
+                headerCell.textContent = day;
+                calendarGrid.appendChild(headerCell);
             });
             
             const firstDate = new Date(data.schedule[0].date);
-            const firstDayOfWeek = (firstDate.getDay() + 6) % 7; // Convert Sunday=0 to Monday=0
+            const firstDayOfWeek = (firstDate.getDay() + 6) % 7;
             
-            // Empty cells before first day
             for (let i = 0; i < firstDayOfWeek; i++) {
-                html += '<div class="calendar-day empty"></div>';
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'calendar-day empty';
+                calendarGrid.appendChild(emptyCell);
             }
             
-            // Days
             data.schedule.forEach(day => {
                 const date = new Date(day.date);
                 const dayNum = date.getDate();
                 const isToday = date.toDateString() === new Date().toDateString();
                 const isWeekend = date.getDay() === 0 || date.getDay() === 6;
                 
-                let dayClasses = 'calendar-day';
-                if (isToday) dayClasses += ' today';
-                else if (isWeekend) dayClasses += ' weekend';
-                
-                html += `<div class="${dayClasses}">
-                    <div class="day-number">${dayNum}</div>`;
-                
-                if (day.is_working_day && day.schedules.length > 0) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'calendar-day';
+                if (isToday) dayCell.classList.add('today');
+                else if (isWeekend) dayCell.classList.add('weekend');
+
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = `${dayNum}`;
+                dayCell.appendChild(dayNumber);
+
+                if (day.is_working_day && Array.isArray(day.schedules) && day.schedules.length > 0) {
                     day.schedules.forEach(schedule => {
-                        const shiftClass = getShiftClass(schedule.start_time);
-                        html += `<div class="shift-block ${shiftClass}">
-                            ${schedule.start_time}-${schedule.end_time}<br>
-                            <strong>${schedule.hours.toFixed(1)}h</strong>
-                        </div>`;
+                        const shiftBlock = document.createElement('div');
+                        shiftBlock.className = `shift-block ${getShiftClass(schedule.start_time)}`;
+
+                        const shiftTimes = document.createElement('div');
+                        shiftTimes.textContent = `${schedule.start_time || ''}-${schedule.end_time || ''}`;
+                        shiftBlock.appendChild(shiftTimes);
+
+                        const hoursStrong = document.createElement('strong');
+                        hoursStrong.textContent = `${(schedule.hours || 0).toFixed(1)}h`;
+                        shiftBlock.appendChild(hoursStrong);
+
+                        dayCell.appendChild(shiftBlock);
                     });
                 } else {
-                    html += '<div class="rest-day"> Poilsis</div>';
+                    const restDay = document.createElement('div');
+                    restDay.className = 'rest-day';
+                    restDay.textContent = 'Poilsis';
+                    dayCell.appendChild(restDay);
                 }
                 
-                html += '</div>';
+                calendarGrid.appendChild(dayCell);
             });
             
-            html += '</div>';
-            return html;
+            return calendarGrid;
         }
         
         function getShiftClass(startTime) {
@@ -2289,7 +2771,7 @@
 
         async function loadAllSchedules() {
             const container = document.getElementById('allSchedulesList');
-            container.innerHTML = '<div class="loading">⏳ Kraunama...</div>';
+            container.innerHTML = '<div class="loading"> Kraunama...</div>';
             
             try {
                 const year = calendarYear;
@@ -2308,93 +2790,158 @@
                 const data = await response.json();
                 console.log('API Response:', data);
                 
-                if (!data.schedules || Object.keys(data.schedules).length === 0) {
-                    container.innerHTML = '<p>Nėra sukurtų grafikų šiam mėnesiui.</p>';
-                    return;
-                }
-                
-                // Build monthly calendar
+                // Build monthly calendar with navigation - visada rodoma
                 const monthDate = new Date(year, month - 1, 1);
                 const daysInMonth = new Date(year, month, 0).getDate();
                 const firstDayOfWeek = monthDate.getDay();
                 const startDay = firstDayOfWeek === 0 ? 7 : firstDayOfWeek;
                 
-                // Month navigation
+                // Month navigation - SUDARYTI PIRMIAUSIA
                 const monthNames = ['Sausis', 'Vasaris', 'Kovas', 'Balandis', 'Gegužė', 'Birželis',
                                    'Liepa', 'Rugpjūtis', 'Rugsėjis', 'Spalis', 'Lapkritis', 'Gruodis'];
+
+                const nav = document.createElement('div');
+                nav.className = 'calendar-nav';
+
+                const prevButton = document.createElement('button');
+                prevButton.textContent = '← Ankstesnis';
+                prevButton.addEventListener('click', () => changeCalendarMonth(-1));
+                nav.appendChild(prevButton);
+
+                const title = document.createElement('h3');
+                title.style.textAlign = 'center';
+                title.style.color = '#333';
+                title.style.margin = '0';
+                title.style.flex = '1';
+                title.textContent = `${monthNames[month - 1].toUpperCase()} ${year}`;
+                nav.appendChild(title);
+
+                const nextButton = document.createElement('button');
+                nextButton.textContent = 'Kitas →';
+                nextButton.addEventListener('click', () => changeCalendarMonth(1));
+                nav.appendChild(nextButton);
                 
-                let html = `<div class="calendar-nav">
-                    <button onclick="changeCalendarMonth(-1)">← Ankstesnis</button>
-                    <h3 style="text-align: center; color: #333; margin: 0; flex: 1;">${monthNames[month - 1].toUpperCase()} ${year}</h3>
-                    <button onclick="changeCalendarMonth(1)">Kitas →</button>
-                </div>`;
-                
-                html += '<table class="calendar-table"><thead><tr>';
-                ['Pirmadienis', 'Antradienis', 'Trečiadienis', 'Ketvirtadienis', 'Penktadienis', 'Šeštadienis', 'Sekmadienis'].forEach(day => {
-                    html += `<th>${day}</th>`;
-                });
-                html += '</tr></thead><tbody><tr>';
-                
-                // Empty cells before first day
-                for (let i = 1; i < startDay; i++) {
-                    html += '<td class="empty-cell"></td>';
+                // Patikrinti ar yra grafikų
+                if (!data.schedules || Object.keys(data.schedules).length === 0) {
+                    container.innerHTML = '';
+                    container.appendChild(nav);
+                    const noSchedulesMsg = document.createElement('p');
+                    noSchedulesMsg.style.textAlign = 'center';
+                    noSchedulesMsg.style.marginTop = '20px';
+                    noSchedulesMsg.textContent = 'Nėra sukurtų grafikų šiam mėnesiui.';
+                    container.appendChild(noSchedulesMsg);
+                    return;
                 }
-                
-                // Define colors for different employees
+
+                const table = document.createElement('table');
+                table.className = 'calendar-table';
+
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                ['Pirmadienis', 'Antradienis', 'Trečiadienis', 'Ketvirtadienis', 'Penktadienis', 'Šeštadienis', 'Sekmadienis'].forEach(dayName => {
+                    const th = document.createElement('th');
+                    th.textContent = dayName;
+                    headerRow.appendChild(th);
+                });
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+
+                const tbody = document.createElement('tbody');
+                let currentRow = document.createElement('tr');
+
+                for (let i = 1; i < startDay; i++) {
+                    const emptyCell = document.createElement('td');
+                    emptyCell.className = 'empty-cell';
+                    currentRow.appendChild(emptyCell);
+                }
+
                 const employeeColors = {};
                 let colorIndex = 0;
                 const colors = ['#667eea', '#764ba2', '#28a745', '#ffc107', '#e74c3c', '#3498db', '#9b59b6', '#1abc9c'];
-                
-                // Calendar days
+
                 for (let day = 1; day <= daysInMonth; day++) {
                     const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                     const daySchedules = data.schedules[dateStr] || [];
-                    
                     const today = new Date();
                     const isToday = (today.getDate() === day && today.getMonth() + 1 === month && today.getFullYear() === year);
-                    
-                    html += `<td class="${isToday ? 'today-cell' : ''}">`;
-                    html += `<div style="font-weight: bold; margin-bottom: 8px; color: ${isToday ? '#667eea' : '#333'}; font-size: 14px;">${day}</div>`;
-                    
+
+                    const dayCell = document.createElement('td');
+                    if (isToday) {
+                        dayCell.className = 'today-cell';
+                    }
+
+                    const dayLabel = document.createElement('div');
+                    dayLabel.style.fontWeight = 'bold';
+                    dayLabel.style.marginBottom = '8px';
+                    dayLabel.style.color = isToday ? '#667eea' : '#333';
+                    dayLabel.style.fontSize = '14px';
+                    dayLabel.textContent = `${day}`;
+                    dayCell.appendChild(dayLabel);
+
                     daySchedules.forEach(schedule => {
                         const employeeName = schedule.employee_name || 'N/A';
-                        
-                        // Assign consistent color to each employee
                         if (!employeeColors[employeeName]) {
                             employeeColors[employeeName] = colors[colorIndex % colors.length];
                             colorIndex++;
                         }
-                        
+
                         const color = employeeColors[employeeName];
-                        html += `<div style="background: ${color}; color: white; padding: 6px; margin: 4px 0; border-radius: 4px; font-size: 11px; line-height: 1.4; box-shadow: 0 1px 3px rgba(0,0,0,0.2);">
-                            <div style="font-weight: 600; margin-bottom: 2px;">${employeeName}</div>
-                            <div style="opacity: 0.95;">${schedule.start_time} - ${schedule.end_time}</div>
-                        </div>`;
+                        const scheduleBlock = document.createElement('div');
+                        scheduleBlock.style.background = color;
+                        scheduleBlock.style.color = 'white';
+                        scheduleBlock.style.padding = '6px';
+                        scheduleBlock.style.margin = '4px 0';
+                        scheduleBlock.style.borderRadius = '4px';
+                        scheduleBlock.style.fontSize = '11px';
+                        scheduleBlock.style.lineHeight = '1.4';
+                        scheduleBlock.style.boxShadow = '0 1px 3px rgba(0,0,0,0.2)';
+                        
+                        // Pridėti atributus validacijai
+                        scheduleBlock.setAttribute('data-employee-id', schedule.employee_id);
+                        scheduleBlock.setAttribute('data-date', dateStr);
+
+                        const nameDiv = document.createElement('div');
+                        nameDiv.style.fontWeight = '600';
+                        nameDiv.style.marginBottom = '2px';
+                        nameDiv.textContent = employeeName;
+                        scheduleBlock.appendChild(nameDiv);
+
+                        const timeDiv = document.createElement('div');
+                        timeDiv.style.opacity = '0.95';
+                        timeDiv.textContent = `${schedule.start_time || ''} - ${schedule.end_time || ''}`;
+                        scheduleBlock.appendChild(timeDiv);
+
+                        dayCell.appendChild(scheduleBlock);
                     });
-                    
-                    html += '</td>';
-                    
-                    // New row after Sunday
+
+                    currentRow.appendChild(dayCell);
+
                     if ((day + startDay - 1) % 7 === 0 && day !== daysInMonth) {
-                        html += '</tr><tr>';
+                        tbody.appendChild(currentRow);
+                        currentRow = document.createElement('tr');
                     }
                 }
-                
-                // Fill remaining cells in last row
+
                 const totalCells = daysInMonth + startDay - 1;
                 const remaining = 7 - (totalCells % 7);
                 if (remaining < 7) {
                     for (let i = 0; i < remaining; i++) {
-                        html += '<td class="empty-cell"></td>';
+                        const emptyCell = document.createElement('td');
+                        emptyCell.className = 'empty-cell';
+                        currentRow.appendChild(emptyCell);
                     }
                 }
-                
-                html += '</tr></tbody></table>';
-                container.innerHTML = html;
+
+                tbody.appendChild(currentRow);
+                table.appendChild(tbody);
+
+                container.innerHTML = '';
+                container.appendChild(nav);
+                container.appendChild(table);
                 console.log('Calendar rendered successfully');
             } catch (error) {
                 console.error('Error loading schedules:', error);
-                container.innerHTML = `<div class="alert alert-error">Klaida: ${error.message}</div>`;
+                showAlert(container, `Klaida: ${error.message}`);
             }
         }
         
@@ -2428,9 +2975,24 @@
 
         // ==================== MESSAGES FUNCTIONS ====================
         let currentConversationId = null;
-        // Prevent flicker by avoiding repeated clears while fetching
+        // Apsaugo nuo mirgėjimo
         let conversationsLoading = false;
         let recipientsLoading = false;
+
+        function setChatInputEnabled(enabled) {
+            const input = document.getElementById('messageText');
+            const button = document.getElementById('sendMessageBtn');
+            if (!input || !button) return;
+            input.disabled = !enabled;
+            button.disabled = !enabled;
+            if (!enabled) {
+                input.placeholder = 'Prašome pasirinkti pokalbį';
+                input.value = '';
+            } else {
+                input.placeholder = 'Parašykite žinutę...';
+                input.focus();
+            }
+        }
 
         async function loadConversations() {
             if (conversationsLoading) return; // skip overlapping refreshes
@@ -2452,19 +3014,34 @@
                 
                 // Render conversations list (may be empty)
                 
-                let html = '';
+                container.innerHTML = '';
+                const fragment = document.createDocumentFragment();
                 conversations.forEach(conv => {
-                    const unreadHtml = conv.unread_count > 0 ? `<span class="unread-badge">${conv.unread_count}</span>` : '';
-                    const safeName = (conv.user_name || '').replace(/'/g, "\\'");
-                    html += `
-                        <div class="conversation-item" data-user-id="${conv.user_id}" onclick="openConversation(${parseInt(conv.user_id)}, '${safeName}', event)">
-                            <div class="conversation-name">${conv.user_name}${unreadHtml}</div>
-                            <div class="conversation-preview">${conv.last_message || '(nėra žinučių)'}</div>
-                        </div>
-                    `;
+                    const item = document.createElement('div');
+                    item.className = 'conversation-item';
+                    item.dataset.userId = parseInt(conv.user_id, 10);
+                    item.addEventListener('click', event => openConversation(parseInt(conv.user_id, 10), conv.user_name, event));
+
+                    const nameDiv = document.createElement('div');
+                    nameDiv.className = 'conversation-name';
+                    nameDiv.textContent = conv.user_name || '';
+                    if (conv.unread_count > 0) {
+                        const unreadBadge = document.createElement('span');
+                        unreadBadge.className = 'unread-badge';
+                        unreadBadge.textContent = conv.unread_count;
+                        nameDiv.appendChild(unreadBadge);
+                    }
+
+                    const previewDiv = document.createElement('div');
+                    previewDiv.className = 'conversation-preview';
+                    previewDiv.textContent = conv.last_message || '(nėra žinučių)';
+
+                    item.appendChild(nameDiv);
+                    item.appendChild(previewDiv);
+                    fragment.appendChild(item);
                 });
-                
-                container.innerHTML = html;
+
+                container.appendChild(fragment);
 
                 // Always show recipients so users can start new chats anytime
                 const excludeIds = (conversations || []).map(c => parseInt(c.user_id)).filter(Boolean);
@@ -2472,7 +3049,10 @@
             } catch (error) {
                 // Keep existing list on error to avoid flicker
                 if (!hasContent) {
-                    container.innerHTML = `<div class="alert alert-error" style="margin: 10px;">Klaida: ${error.message}</div>`;
+                    showAlert(container, `Klaida: ${error.message}`);
+                    if (container.firstChild) {
+                        container.firstChild.style.margin = '10px';
+                    }
                 }
             }
             conversationsLoading = false;
@@ -2503,22 +3083,41 @@
                     return;
                 }
 
-                let html = '';
+                container.innerHTML = '';
+                const fragment = document.createDocumentFragment();
                 filtered.forEach(user => {
-                    const safeName = (user.name || '').replace(/'/g, "\\'");
-                    html += `
-                        <div class="conversation-item" data-user-id="${user.id}" onclick="openConversation(${parseInt(user.id)}, '${safeName}', event)">
-                            <div class="conversation-name">${user.name} <span style="color:#999;font-size:12px;">(${user.role})</span></div>
-                            <div class="conversation-preview">${user.email}</div>
-                        </div>
-                    `;
+                    const item = document.createElement('div');
+                    item.className = 'conversation-item';
+                    item.dataset.userId = parseInt(user.id, 10);
+                    item.addEventListener('click', event => openConversation(parseInt(user.id, 10), user.name, event));
+
+                    const nameDiv = document.createElement('div');
+                    nameDiv.className = 'conversation-name';
+                    nameDiv.textContent = `${user.name || ''} `;
+
+                    const roleSpan = document.createElement('span');
+                    roleSpan.style.color = '#999';
+                    roleSpan.style.fontSize = '12px';
+                    roleSpan.textContent = `(${formatRole(user.role || '')})`;
+                    nameDiv.appendChild(roleSpan);
+
+                    const previewDiv = document.createElement('div');
+                    previewDiv.className = 'conversation-preview';
+                    previewDiv.textContent = user.email || '';
+
+                    item.appendChild(nameDiv);
+                    item.appendChild(previewDiv);
+                    fragment.appendChild(item);
                 });
 
-                container.innerHTML = html;
+                container.appendChild(fragment);
             } catch (error) {
                 // Keep existing list on error to avoid flicker
                 if (!hasContent) {
-                    container.innerHTML = `<div class="alert alert-error" style="margin: 10px;">Klaida: ${error.message}</div>`;
+                    showAlert(container, `Klaida: ${error.message}`);
+                    if (container.firstChild) {
+                        container.firstChild.style.margin = '10px';
+                    }
                 }
             }
             recipientsLoading = false;
@@ -2545,7 +3144,7 @@
             // Update header
             document.getElementById('chatHeader').innerText = userName || 'Žinutė';
             document.getElementById('chatInput').style.display = 'block';
-            document.getElementById('messageText').focus();
+            setChatInputEnabled(true);
             
             // Load messages
             await loadMessages(userId);
@@ -2556,7 +3155,7 @@
 
         async function loadMessages(userId) {
             const container = document.getElementById('chatMessages');
-            container.innerHTML = '<div class="loading"> Kraunama žinutės...</div>';
+            container.innerHTML = '<div class="loading"> Kraunamos žinutės...</div>';
             
             try {
                 const response = await fetch(`${API_URL}/messages/${userId}`, {
@@ -2572,24 +3171,36 @@
                     return;
                 }
                 
-                let html = '';
+                container.innerHTML = '';
+                const fragment = document.createDocumentFragment();
                 messages.forEach(msg => {
                     const isOwn = msg.sender_id === currentUser.id;
                     const time = new Date(msg.created_at).toLocaleTimeString('lt-LT', {hour: '2-digit', minute: '2-digit'});
-                    html += `
-                        <div class="message-group ${isOwn ? 'own' : ''}">
-                            <div class="message-bubble ${isOwn ? 'own' : 'other'}">
-                                ${msg.content}
-                                <div class="message-time">${time}</div>
-                            </div>
-                        </div>
-                    `;
+
+                    const messageGroup = document.createElement('div');
+                    messageGroup.className = `message-group ${isOwn ? 'own' : ''}`;
+
+                    const bubble = document.createElement('div');
+                    bubble.className = `message-bubble ${isOwn ? 'own' : 'other'}`;
+                    bubble.style.whiteSpace = 'pre-wrap';
+
+                    const contentDiv = document.createElement('div');
+                    contentDiv.textContent = msg.content || '';
+                    bubble.appendChild(contentDiv);
+
+                    const timeDiv = document.createElement('div');
+                    timeDiv.className = 'message-time';
+                    timeDiv.textContent = time;
+                    bubble.appendChild(timeDiv);
+
+                    messageGroup.appendChild(bubble);
+                    fragment.appendChild(messageGroup);
                 });
-                
-                container.innerHTML = html;
+
+                container.appendChild(fragment);
                 container.scrollTop = container.scrollHeight;
             } catch (error) {
-                container.innerHTML = `<div class="alert alert-error">Klaida: ${error.message}</div>`;
+                showAlert(container, `Klaida: ${error.message}`);
             }
         }
 
